@@ -91,7 +91,7 @@ Window {
     // The floating playback bar now sits inside the picture's bottom edge in 极简 mode,
     // matching fullscreen with zero overhang below the window.
     readonly property rect screenArea: veyra.screenAvailableAt(root.x + root.width / 2, root.y + 20)
-    readonly property real maxPictureHeight: Math.max(200, root.screenArea.height - 16)
+    readonly property real maxPictureHeight: Math.max(200, root.screenArea.height)
     readonly property real pictureHeight: Math.min(Math.round(width / filmAspect), maxPictureHeight)
     // The width a tall film took away, given back when a wider film fits again.
     property real widthBeforeNarrow: 0
@@ -103,7 +103,7 @@ Window {
     function keepPillOnScreen() {
         const a = root.screenArea
         const bottom = a.y + a.height
-        if (y + height + 8 > bottom) y = Math.max(a.y, bottom - height - 8)
+        if (y + height > bottom) y = Math.max(a.y, bottom - height)
     }
     onWidthChanged: {
         videoHost.syncRect()
