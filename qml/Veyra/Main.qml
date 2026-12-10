@@ -217,14 +217,22 @@ Window {
         }
     }
 
+    readonly property var gameSubHudConfig: veyra.gameSubHudConfig ?? null
     readonly property var gameSubHudState: ({
+        customLayout: Number(veyra.preferences.gameSubCustomHudEnabled ?? 0) === 1 && root.gameSubHudConfig?.version === 1
+            ? root.gameSubHudConfig : null,
         active: veyra.gameSubEnabled === true,
         caption: veyra.gameSubCaption ?? null,
         music: veyra.gameSubMusic ?? null,
         policeStatus: veyra.gameSubPolice?.status || null,
         policeEnabled: Number(veyra.preferences.gameSubPoliceEnabled ?? 1) !== 0,
         policeDisplayMode: Number(veyra.preferences.gameSubPoliceDisplayMode ?? 1),
+        policeLanguageMode: Number(veyra.preferences.gameSubPoliceLanguageMode ?? -1),
         policePosition: Number(veyra.preferences.gameSubPolicePosition ?? 0) === 1 ? "bottomRight" : "topLeft",
+        policeRadioPosition: ["topLeft","bottomRight","aboveMinimap","belowWanted"][Number(
+            veyra.preferences.gameSubPoliceRadioPosition ?? veyra.preferences.gameSubPolicePosition ?? 0)] || "topLeft",
+        policeStatusPosition: Number(veyra.preferences.gameSubPoliceStatusPosition ?? veyra.preferences.gameSubPolicePosition ?? 0) === 1
+            ? "bottomRight" : "topLeft",
         timeSeconds: veyra.gameSubPolice?.timeSeconds || 0,
         radioEnabled: Number(veyra.preferences.gameSubRadioEnabled ?? 1) !== 0,
         npcEnabled: Number(veyra.preferences.gameSubNpcEnabled ?? 1) !== 0,
@@ -232,6 +240,9 @@ Window {
         musicEnabled: Number(veyra.preferences.gameSubLyricsEnabled ?? 1) !== 0,
         musicPosition: ["right","left","top","bottom"][Number(veyra.preferences.gameSubLyricsPosition ?? 0)] || "right",
         displayMode: veyra.gameSubDisplayMode ?? 0,
+        radioDisplayMode: Number(veyra.preferences.gameSubRadioDisplayMode ?? -1),
+        npcDisplayMode: Number(veyra.preferences.gameSubNpcDisplayMode ?? -1),
+        musicDisplayMode: Number(veyra.preferences.gameSubLyricsDisplayMode ?? -1),
         size: Number(veyra.preferences.gameSubSize ?? 1),
         position: ["belowOfficial","top","aboveOfficial"][Number(veyra.preferences.gameSubPosition ?? 0)],
         reducedMotion: veyra.reducedMotion === true
@@ -273,7 +284,8 @@ Window {
                 bottomInset: bottomInset,
                 pixelRatio: pixelRatio,
                 viewportWidth: viewportWidth,
-                viewportHeight: viewportHeight
+                viewportHeight: viewportHeight,
+                hdrWhiteNits: Number(veyra.preferences.gameSubHdrSubtitleNits ?? 203)
             })
         }
         function layoutCacheKey() {
