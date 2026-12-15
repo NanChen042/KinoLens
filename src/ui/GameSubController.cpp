@@ -22,6 +22,7 @@
 #include <QTimer>
 #include <algorithm>
 #include <cstdlib>
+#include <cstring>
 #include <cmath>
 #include <utility>
 
@@ -82,9 +83,9 @@ struct GameSubController::Impl {
         detachTap();
         if (process.state() != QProcess::NotRunning) {
             if (!stopping) quitWorker();
-            if (!process.waitForFinished(200)) {
+            if (!process.waitForFinished(400)) {
                 process.kill();
-                process.waitForFinished(200);
+                process.waitForFinished(1500);
             }
         }
     }
@@ -172,7 +173,7 @@ struct GameSubController::Impl {
         const auto config = root.absoluteFilePath(QStringLiteral("engine.json"));
         QStringList missing;
         if (QFileInfo::exists(root.filePath(QStringLiteral(".updates/transaction.json"))))
-            missing << q.tr("GameSub 更新尚未恢复，请重启 Veyra");
+            missing << q.tr("GameSub 更新尚未恢复，请重启 VeyraMod");
         if (!QFileInfo(python).isFile())
             missing << q.tr("缺少字幕运行时（GameSub/runtime/python.exe）");
         if (!multiResource && database.isEmpty())
@@ -301,7 +302,7 @@ struct GameSubController::Impl {
     }
 
     void setWaitingStatus() {
-        setStatus(active ? q.tr("正在等待 Veyra 音频…") : q.tr("播放或连接片源后开始匹配"));
+        setStatus(active ? q.tr("正在等待 VeyraMod 音频…") : q.tr("播放或连接片源后开始匹配"));
     }
 
     void setCaption(QString original, QString translation, QString id, qint64 untilUs, GameSubSource kind = GameSubSource::Unknown,
@@ -421,7 +422,10 @@ struct GameSubController::Impl {
         // results with a new epoch without discarding text already on screen.
         resetRecognition();
         keepConfirmedText();
-        clearPolice();
+        // Keep confirmed police status across transient stale/idle PCM hiccups;
+        // only clear on genuine playback discontinuities or tap overflows.
+        if (std::strcmp(reason, "stale PCM") != 0 && std::strcmp(reason, "PCM idle") != 0)
+            clearPolice();
         const auto now = clock.elapsed();
         if (now - lastGapLogMs >= 1000) {
             lastGapLogMs = now;
@@ -572,7 +576,7 @@ struct GameSubController::Impl {
             if (now - lastPcmAtMs >= idleNoticeMs)
                 setStatus(q.tr("当前片源没有可匹配的 PCM 音频"));
             else if (renderer && !reportsResourceStatus)
-                setStatus(q.tr("正在匹配 Veyra 音频…"));
+                setStatus(q.tr("正在匹配 VeyraMod 音频…"));
         }
     }
 

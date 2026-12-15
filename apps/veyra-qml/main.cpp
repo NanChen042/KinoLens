@@ -1031,6 +1031,19 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
                 "version-change stamp={} clearedNgx={} clearedPyCaches={}",
                 cleanup.stamp, cleanup.clearedNgxCache ? 1 : 0, cleanup.clearedPyCaches));
         }
+        // Ensure GameSub/update-version.json exists so update_manager.py does not
+        // fail looking for portable-only current-version.txt on installer setups.
+        {
+            const QDir gsDir(QString::fromStdWString(gameSubRootFs.wstring()));
+            const QString verFile = gsDir.filePath(QStringLiteral("update-version.json"));
+            if (QFileInfo::exists(gsDir.filePath(QStringLiteral("app/gamesub/update_manager.py")))
+                && !QFileInfo::exists(verFile)) {
+                QFile f(verFile);
+                if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+                    f.write("{\"plugin\": 1, \"host\": \"2.2.5\"}\n");
+                }
+            }
+        }
         ui::GameSubUpdates::applyAtStartup(gameSubRootFs);
         // Official 2.2.5 RadioSub ships compressed GameSub/.distribution/*.zst +
         // prepare-needed.txt; VeyraMod launches veyra_qml_ui.exe directly without

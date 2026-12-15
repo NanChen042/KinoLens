@@ -1197,6 +1197,14 @@ bool copyDirectoryContents(const QString& srcDir, const QString& dstDir, int& co
 
 bool ensureGameSubPrepared(const QString& gameSubDir) {
     const QDir dir(gameSubDir);
+    const QString verFile = dir.filePath(QStringLiteral("update-version.json"));
+    if (QFileInfo::exists(dir.filePath(QStringLiteral("app/gamesub/update_manager.py")))
+        && !QFileInfo::exists(verFile)) {
+        QFile f(verFile);
+        if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            f.write("{\"plugin\": 1, \"host\": \"2.2.5\"}\n");
+        }
+    }
     const QString requestPath = dir.filePath(QStringLiteral("prepare-needed.txt"));
     if (!QFileInfo::exists(requestPath)) return true;
     auto readToken = [](const QString& path) -> QByteArray {

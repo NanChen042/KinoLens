@@ -11,6 +11,7 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QStringList>
 #include "veyra/ui/VideoOverlayLayout.h"
 #include <QDesktopServices>
 #include <QUrl>
@@ -223,7 +224,10 @@ QUrl QmlPlayerBridge::gameSubHudSource() const {
     auto& i = *impl_;
     if (!i.gameSubHudSourceChecked) {
         const auto player = QDir(QCoreApplication::applicationDirPath()).filesystemPath();
-        auto file = findGameSubHud(gameSubRoot(player));
+        std::error_code ec;
+        std::filesystem::path file = player / L"qml" / L"Veyra" / L"overlay" / L"Hud.qml";
+        if (!std::filesystem::is_regular_file(file, ec)) file.clear();
+        if (file.empty()) file = findGameSubHud(gameSubRoot(player));
         if (file.empty()) file = findGameSubHud(player / L"GameSub");
         i.cachedGameSubHudSource = file.empty() ? QUrl{} : QUrl::fromLocalFile(QString::fromStdWString(file.wstring()));
         i.gameSubHudSourceChecked = true;
@@ -234,7 +238,18 @@ QUrl QmlPlayerBridge::gameSubHudSource() const {
 QVariantMap QmlPlayerBridge::gameSubHudConfig() const {
     const QUrl source = gameSubHudSource();
     if (source.isEmpty()) return {};
-    QFile file(QFileInfo(source.toLocalFile()).dir().filePath(QStringLiteral("hud-layout.json")));
+    const auto player = QDir(QCoreApplication::applicationDirPath()).filesystemPath();
+    QStringList candidates{
+        QDir(QString::fromStdWString((gameSubRoot(player) / L"ui").wstring())).filePath(QStringLiteral("hud-layout.json")),
+        QDir(QString::fromStdWString((player / L"GameSub" / L"ui").wstring())).filePath(QStringLiteral("hud-layout.json")),
+        QFileInfo(source.toLocalFile()).dir().filePath(QStringLiteral("hud-layout.json"))
+    };
+    QString configPath;
+    for (const QString& candidate : candidates) {
+        if (QFileInfo::exists(candidate)) { configPath = candidate; break; }
+    }
+    if (configPath.isEmpty()) return {};
+    QFile file(configPath);
     constexpr qint64 maxConfigBytes = 16 * 1024;
     if (!file.open(QIODevice::ReadOnly)) return {};
     const QByteArray bytes = file.read(maxConfigBytes + 1);
