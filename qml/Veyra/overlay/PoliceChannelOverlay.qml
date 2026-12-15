@@ -357,11 +357,11 @@ Item {
     }
 
     function dur(ms) { return reducedMotion ? 0 : ms }
-    readonly property int radiusPanel: 2
-    readonly property int statusCornerRadius: 16
-    readonly property int captionCornerRadius: 2
-    readonly property int statusOutlineWidth: 2
-    readonly property int radiusBadge: 1
+    readonly property int radiusPanel: 10
+    readonly property int statusCornerRadius: 10
+    readonly property int captionCornerRadius: 8
+    readonly property real statusOutlineWidth: 1.25
+    readonly property int radiusBadge: 5
     readonly property int animEnterMs: 150
     readonly property int animExitMs: 200
     readonly property int layoutDurationMs: 240
@@ -902,12 +902,13 @@ Item {
         const c = Qt.darker(color, 1)
         return Qt.rgba(c.r,c.g,c.b,alpha)
     }
-    readonly property color cPlateBg:       Qt.rgba(0.063,0.063,0.063,0.60)
-    readonly property color cCaptionBg:     Qt.rgba(0.055,0.055,0.055,0.60)
-    readonly property color cPlateStroke:   tintAlpha(wantedRailTone,0.62)
+    readonly property color cPlateBg:       Qt.rgba(0.02,0.024,0.036,0.62)
+    readonly property color cCaptionBg:     Qt.rgba(0.02,0.024,0.036,0.58)
+    readonly property color cPlateStroke:   (wantedDisplayState === "heat_known" || wantedDisplayState === "heat_unknown")
+        ? tintAlpha(wantedRailTone,0.42) : Qt.rgba(1,1,1,0.09)
     readonly property color cFrameStroke:   cPlateStroke
-    readonly property color cCaptionStroke: Qt.rgba(1,1,1,0.22)
-    readonly property color cDivider:       Qt.rgba(1,1,1,0.13)
+    readonly property color cCaptionStroke: Qt.rgba(1,1,1,0.07)
+    readonly property color cDivider:       Qt.rgba(1,1,1,0.08)
     readonly property color cInkPrimary:    wantedWhite
     readonly property color cInkSecondary:  "#C4C4C4"
     readonly property color cSourceText:    "#C4C4C4"
@@ -2194,14 +2195,17 @@ Item {
                                             }
                                         }
                                         HudText {
-                                            anchors.centerIn: parent
-                                            width: Math.max(0,parent.width-2*Math.max(18,appearanceBadges.width)-14)
+                                            anchors.left: parent.left
+                                            anchors.leftMargin: 24
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: Math.max(0, parent.width - 28 - (appearanceBadges.visible ? appearanceBadges.width + 8 : 0))
                                             elide: Text.ElideRight
                                             objectName: "policeAppearanceHeading"
                                             text: "警方掌握的外观"
-                                            horizontalAlignment: Text.AlignHCenter
-                                            color: root.cInkMuted
+                                            horizontalAlignment: Text.AlignLeft
+                                            color: Qt.rgba(1,1,1,0.65)
                                             font.pixelSize: root.pxMeta
+                                            font.weight: Font.Medium
                                         }
                                         RowLayout {
                                             id: appearanceBadges
@@ -2317,9 +2321,9 @@ Item {
                                                             Layout.fillWidth: true; Layout.minimumWidth: 0
                                                             text: root.appearanceSubjectLabel(personAppearance.fact)
                                                             horizontalAlignment: Text.AlignHCenter
-                                                            color: personAppearance.fact.dyeMarked === true || String(personAppearance.fact.marking || "").indexOf("染料") >= 0 ? root.dyeTitleInk(personAppearance.fact) : root.cInkSecondary
+                                                            color: personAppearance.fact.dyeMarked === true || String(personAppearance.fact.marking || "").indexOf("染料") >= 0 ? root.dyeTitleInk(personAppearance.fact) : Qt.rgba(1,1,1,0.48)
                                                             Accessible.description: text + (personAppearance.fact.dyeMarked === true ? "，染料包墨迹" : "")
-                                                            font.pixelSize: root.pxMeta
+                                                            font.pixelSize: Math.max(11, root.pxMeta - 1)
                                                         }
                                                         HudText { objectName: "policeAppearanceAge"; visible: false; text: root.formatAge(personAppearance.updatedAt,false) }
                                                     }
@@ -3069,17 +3073,18 @@ Item {
             border.width: 0
             clip: true
 
-            // Keep the channel rail on the same edge as the expanding frame.
+            // Keep the sleek inset rounded channel rail on the same edge as the expanding frame.
             Rectangle {
-                x: root.radioAlignRight ? parent.width-width : 0
+                x: root.radioAlignRight ? parent.width - width - 4 : 4
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
+                anchors.topMargin: 7
+                anchors.bottomMargin: 7
                 width: 3
+                radius: 1.5
                 objectName: "policeCaptionChannelRail"
-                anchors.topMargin: root.captionCornerRadius
-                anchors.bottomMargin: root.captionCornerRadius
                 color: plate.presented.provisional ? root.cRadioDraft : channelTone.value
-                opacity: 0.72 + 0.28*plate.channelPulse
+                opacity: 0.78 + 0.22*plate.channelPulse
             }
 
             RowLayout {
@@ -3112,12 +3117,11 @@ Item {
                         objectName: "policeCaptionBadge"
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.horizontalCenter: parent.horizontalCenter
-                        width: speakerContent.width + 8
+                        width: speakerContent.width + 12
                         implicitHeight: Math.ceil(speakerContent.height + 8)
                         radius: root.radiusBadge
-                        color: root.tintAlpha(plate.channelInk,plate.presented.provisional ? 0.04 : 0.07+0.10*plate.channelPulse)
-                        border.width: 1
-                        border.color: root.tintAlpha(plate.channelInk,0.30+0.35*plate.channelPulse)
+                        color: root.tintAlpha(plate.channelInk,plate.presented.provisional ? 0.08 : 0.14+0.08*plate.channelPulse)
+                        border.width: 0
 
                         Item {
                             id: speakerContent
