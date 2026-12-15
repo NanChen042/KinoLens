@@ -6,7 +6,7 @@
 > This project is distributed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)) with **NO WARRANTY**.
 >
 > **Key customizations in VeyraMod:**
-> - Rebranded to **VeyraMod** (`2.2.5.1-mod`) with isolated data/cache/startup directories (`%LOCALAPPDATA%\VeyraMod`, `runtime_local/user-data-veyramod`, `Pictures/VeyraMod`, `Videos/VeyraMod`).
+> - Rebranded to **VeyraMod** (`2.2.5.2-mod`) with isolated data/cache/startup directories (`%LOCALAPPDATA%\VeyraMod`, `runtime_local/user-data-veyramod`, `Pictures/VeyraMod`, `Videos/VeyraMod`).
 > - Redirected automatic & manual update checks and project links to `NanChen042/VeyraMod` via `VEYRA_REPO_SLUG` in `CMakeLists.txt` (removed upstream update trust key/links).
 > - Removed upstream creator/sponsor/community links from UI and documentation.
 > - Integrated **Veyra-LocalizationPlus** GameSub upgrades (C++ native fingerprint matching, 4-database Radio/Music/NPC/Police support, GTA 6 HUD overlays, and in-app GameSub database online updater) while trimming unused streaming (PS5/Xbox/PC), Beauty, and Node-mode UI entries and setting default window size to `1100x700`.
@@ -16,7 +16,7 @@
 
 # VeyraMod
 
-**VeyraMod 2.2.5.1-mod** · Based on upstream Veyra `2.2.5` · [GitHub Repository](https://github.com/NanChen042/VeyraMod)
+**VeyraMod 2.2.5.2-mod** · Based on upstream Veyra `2.2.5` & `Veyra-LocalizationPlus 2.2.5.2` · [GitHub Repository](https://github.com/NanChen042/VeyraMod)
 
 ### Real-time GPU Video Enhancement & GTA 6 Localization HUD for Windows (Custom Fork)
 
@@ -109,8 +109,9 @@ Open-source CI builds exclude proprietary vendor GPU runtimes (`runtime/`) and t
 
 ---
 
-## Latest update · 2.2.5.1-mod
+## Latest update · 2.2.5.2-mod
 
+- **Upstream Fixes + LocalizationPlus 2.2.5.2 + GameSub Audit Fixes (2.2.5.2-mod)**: Integrated upstream PRs `#664` (keep NR/FG history on continuous capture clock retiming), `#629` (faster QML disk-cache hashing), `#628` (high-resolution waitable timers replacing `Sleep(1)`), `#630` (YUY2/UYVY/YVYU chroma siting), `#627` (on-demand engine wake), `#639` (full screen height in Minimal Mode), `#644` (Xbox Remote Play ICE fix), and `#650` (LocalizationPlus 2.2.5.2: 9-level HDR subtitle brightness, thin black outlines, military/air police badges, custom HUD layout editor, stereo gate & reentry recovery). Refined VeyraMod lyrics & obsidian-glass police HUD with true mid-line progress start, prioritized built-in HUD over `GameSub/ui` (preserving `hud-layout.json`), auto-generated `GameSub/update-version.json` for updater compatibility, extended `python.exe` teardown wait, and preserved confirmed police status across transient `stale PCM` gaps.
 - **UX & Bugfix Polish (2.2.5.1-mod)**: One-click in-app auto-updater supporting 3/4-segment versions (`2.2.5.1-mod`, `2.2.5.2-mod`, `2.2.6-mod`) with live progress, mirror fallback, SHA-256 check, silent in-place upgrade & auto-relaunch; automatic `GameSub` `prepare_resources` unpacking on import and startup; live GPU runtime & GameSub readiness badges in `Settings → Components`; direct one-click Screen Capture, sanitized monitor labels everywhere, one-click Stop / Re-crop / Reset Crop menus, draggable top crop toolbar; fixed silent-fail 90° rotation in `CineBar`, immediate window resize in Settings, seamless single-pass `Canvas` rounded Onboarding Guide + MJPEG step-6 highlight, anti-flicker telemetry latching in Pro Mode, and fixed Dusk `VSeg` active thumb contrast & URL dialog spacing.
 - **Veyra 2.2.5 Core**: Frame-generation smoothness (`fgSmooth` dynamic 2×→3× drop fill), rebuilt fixed-refresh & G-SYNC pacing, unified in-swapchain D3D12 subtitles & full HUD, VFG border/ghosting fixes, rewritten pre-FG `HudLock` & `SubtitleHold`, and LocalizationPlus `dev-26.12.7`.
 

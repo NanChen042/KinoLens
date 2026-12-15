@@ -9,10 +9,10 @@
   #error OutputDir must be defined via /DOutputDir=...
 #endif
 #ifndef AppVersion
-  #define AppVersion "2.2.5.1-mod"
+  #define AppVersion "2.2.5.2-mod"
 #endif
 #ifndef NumericVersion
-  #define NumericVersion "2.2.5.1"
+  #define NumericVersion "2.2.5.2"
 #endif
 #ifndef OutputBaseName
   #define OutputBaseName "VeyraMod-" + AppVersion + "-win64-Setup"
