@@ -5,14 +5,14 @@
 > 本项目继续遵循 **GNU General Public License v3.0** 协议开源发布（详见 [LICENSE](LICENSE)、[NOTICE.md](NOTICE.md) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)），**不提供任何担保**。
 >
 > **相对原版的核心定制：**
-> - **品牌与配置完全隔离**：更名为 **VeyraMod**（`2.2.5.1-mod`），数据、缓存、截图、录制与开机自启键均与原版 Veyra 隔离（`%LOCALAPPDATA%\VeyraMod`、`runtime_local/user-data-veyramod`、`Pictures/VeyraMod`、`Videos/VeyraMod`），可与原版共存。
+> - **品牌与配置完全隔离**：更名为 **VeyraMod**（`2.2.5.2-mod`），数据、缓存、截图、录制与开机自启键均与原版 Veyra 隔离（`%LOCALAPPDATA%\VeyraMod`、`runtime_local/user-data-veyramod`、`Pictures/VeyraMod`、`Videos/VeyraMod`），可与原版共存。
 > - **自动更新指向本仓库**：通过 `CMakeLists.txt` 的 `VEYRA_REPO_SLUG="NanChen042/VeyraMod"` 自动检查本仓库新版本，不会被覆盖回原版。
 > - **界面与交互深度打磨**：Liquid Glass 顶栏、无边框专业工作台、灰度抗锯齿字体、6 组主题强调色、窗口位置记忆、去除重复帧主区外置、底部平滑遥测抽屉与 `设置 → 关于`「存储占用统计 / 清理缓存 / 恢复出厂设置」。
 > - **完整整合 2.2.5 底座**：保留本地视频、采集卡、屏幕捕获、游戏字幕增强（D3D12 交换链内字幕与全 HUD）、补帧丝滑（`fgSmooth`）与极度丝滑送显管线，精简无关串流/赞助/社群入口。
 
 # VeyraMod
 
-**VeyraMod 2.2.5.1-mod** · 基于上游 Veyra `2.2.5` 与 `Veyra-LocalizationPlus` 整合 · [项目主页](https://github.com/NanChen042/VeyraMod) · [Releases](https://github.com/NanChen042/VeyraMod/releases) · [Issues](https://github.com/NanChen042/VeyraMod/issues)
+**VeyraMod 2.2.5.2-mod** · 基于上游 Veyra `2.2.5` 与 `Veyra-LocalizationPlus 2.2.5.2` 整合 · [项目主页](https://github.com/NanChen042/VeyraMod) · [Releases](https://github.com/NanChen042/VeyraMod/releases) · [Issues](https://github.com/NanChen042/VeyraMod/issues)
 
 [English](README_EN.md) | 简体中文
 
@@ -114,9 +114,13 @@ D:\Game\VeyraMod\
 
 ---
 
-## 最新更新 · 2.2.5.1-mod
+## 最新更新 · 2.2.5.2-mod
 
-- **界面、交互与全套 Bug 修复（2.2.5.1-mod 新增）**：
+- **上游社区高价值修复 + LocalizationPlus 2.2.5.2 整合 + 字幕深度修复（2.2.5.2-mod 新增）**：
+  - **采集卡与性能底层修复**：合入上游 `#664`（采集时钟微调不再无故重置 NR/FG 历史）、`#629`（启动仅哈希编译 QML，缓存检测从 ~240ms 降至 ~12ms）、`#628`（编码与呈现同步改用高精度定时器替代 `Sleep(1)`）、`#630`（YUY2/UYVY/YVYU 4:2:2 采集色度对齐）、`#627`（引擎等待按需唤醒）、`#639`（极简模式解锁满屏高度）与 `#644`（Xbox 远程游玩 ICE 序列化修复）；
+  - **LocalizationPlus 2.2.5.2 增强**：合入 `#650`，新增 HDR 字幕亮度 9 档调节（100–500 nit）、细黑边字幕、警频军方盾徽/空中单位图标、独立「警用无线电位置 / 详细情报位置」、上车字幕恢复与环境声过滤实验开关、可视化 HUD 布局编辑器；
+  - **VeyraMod 专属字幕 HUD 精修与稳定性修复**：内置 HUD 优先加载（导入官方包或插件更新不再覆盖自定义样式，同时兼容 `GameSub/ui/hud-layout.json`）；融合透明无底框暖色歌词（含真实已播比例进度条与琥珀色动态均衡器）与深色毛玻璃警频卡片；自动生成 `GameSub/update-version.json` 修复插件独立更新报错；延长退出时 `python.exe` 子进程回收等待消除 Qt 报错；瞬时 `stale PCM` 抖动不再误清警情面板。
+- **界面、交互与全套 Bug 修复（2.2.5.1-mod）**：
   - **软件内一键自动更新**：支持 3/4 段版本号（`2.2.5.1-mod`、`2.2.5.2-mod`、`2.2.6-mod`），检测到新版本时顶部提示条与 `设置 → 关于` 支持直接点击「立即更新 / 立即下载并更新」，内置进度条、镜像自动回退、SHA-256 校验，下载完成自动静默覆盖升级当前目录（完整保留 `runtime/` 与 `GameSub/`）并自动重启新版；
   - **GameSub 四库自动解包初始化 + 组件状态徽章**：修复官方 2.2.5 完整四库包导入后未执行 `prepare_resources` 导致无法识别 `resources.json` 的问题（导入与启动自动还原 `.zst` 警频索引）；`设置 → 组件与许可` 顶部卡片精简为 2 行，实时显示「显卡库 · 已就绪」「四库字幕 · 已就绪」状态徽章；
   - **屏幕捕获体验全面升级**：去除拦路说明弹窗一步直达窗口/显示器选择；全局清洗 `\\.\DISPLAY15 2560 x 1600 180 Hz · 2560x1600 · 180Hz` 重复路径为 `显示器 15 · 2560×1600 · 180 Hz`；在专业模式顶栏、片源菜单、极简播放条与右键菜单补齐「停止屏幕捕获 / 断开片源」「重新裁剪区域…」「还原完整画面」一键入口；可视化裁剪工具条改为顶部悬浮且可自由拖拽避让画面；
