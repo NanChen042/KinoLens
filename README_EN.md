@@ -1,7 +1,7 @@
 > [!NOTE]
 > **GPL-3.0 Derivative Notice / 衍生版声明**
 >
-> **VeyraMod** is an independent, modified derivative work based on [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo) (`v2.2.5`) and [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus) (GameSub 4-database offline fingerprint engine & GTA 6 Localization HUD), updated on **2026-12-11**.
+> **VeyraMod** is an independent, modified derivative work based on [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo) (`v2.2.5`) and [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus) (GameSub 4-database offline fingerprint engine & GTA 6 Localization HUD), updated on **2026-12-15**.
 > It is **not** affiliated with or endorsed by the upstream Veyra author.
 > This project is distributed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)) with **NO WARRANTY**.
 >
@@ -49,6 +49,12 @@ Turn local video, capture cards and screen capture into one real-time GPU enhanc
 <p align="center">
   <img src="docs/images/veyramod/pro-fg-light.png" alt="VeyraMod Professional Mode" width="100%">
 </p>
+
+<p align="center">
+  <img src="docs/images/veyramod/gamesub-hud-showcase.png" alt="VeyraMod 2.2.5.2-mod GameSub HUD Showcase (Obsidian-glass Police Radio & Warm-amber Lyrics)" width="100%">
+</p>
+
+<p align="center"><sub>VeyraMod 2.2.5.2-mod GameSub HUD (rendered natively via built-in <code>Hud.qml</code>): obsidian-glass police intel card, dispatcher/air/military badges, and transparent warm-amber lyrics with live progress bar</sub></p>
 
 <p align="center">
   <a href="assets/veyra-2.0.0-promo.mp4">
@@ -104,7 +110,8 @@ Open-source CI builds exclude proprietary vendor GPU runtimes (`runtime/`) and t
 - **Option 3 · Everything** (Full GPU runtimes + 4-channel Radio/Lyrics/NPC/Police offline subtitles — no need to download the Standard pack above): download both parts of the RadioSub archive, extract `.zip.001` with 7-Zip/Bandizip, and import via **Settings → Components & Licenses → Import from Official Folder…**:
   - **NVIDIA Full Pack (2.94 GiB)**: [Part 1 (.zip.001)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.001) · [Part 2 (.zip.002)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.002)
   - **AMD Full Pack (3.12 GiB)**: [Part 1 (.zip.001)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.001) · [Part 2 (.zip.002)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.002)
-  - *(Standalone 4-channel databases: [`liusihang/Veyra-LocalizationPlus`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/localizationplus-db-2026.12.7))*
+  - *(Optional 2.2.5.2 incremental upgrade with 209 new military radio lines & standalone databases: [`Veyra-LocalizationPlus v2.2.5.2`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/v2.2.5.2))*
+  - **Capture-card GameSub audio tip**: If capture-card video works but GameSub reports no matchable PCM audio, enable Windows **Settings → Privacy & security → Microphone → Let desktop apps access your microphone** and restart VeyraMod.
 - **Clean up & future upgrades**: After restarting and verifying components are loaded, you can safely delete the temporary downloaded archive/extracted folder. Future upgrades only require running the newer **`VeyraMod-Setup.exe`** — `runtime/`, `GameSub/`, and all preferences stay intact.
 
 ---

@@ -1,7 +1,7 @@
 > [!NOTE]
 > **GPL-3.0 衍生版声明**
 >
-> **VeyraMod** 是基于开源项目 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo)（`v2.2.5`）与 [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)（GameSub 四库声纹与 GTA 6 本地化增强 HUD）修改整合的独立衍生版本（更新日期：**2026-12-11**），与上游作者无官方隶属关系。
+> **VeyraMod** 是基于开源项目 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo)（`v2.2.5`）与 [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)（GameSub 四库声纹与 GTA 6 本地化增强 HUD）修改整合的独立衍生版本（更新日期：**2026-12-15**），与上游作者无官方隶属关系。
 > 本项目继续遵循 **GNU General Public License v3.0** 协议开源发布（详见 [LICENSE](LICENSE)、[NOTICE.md](NOTICE.md) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)），**不提供任何担保**。
 >
 > **相对原版的核心定制：**
@@ -35,6 +35,12 @@ Windows 实时视频 / 采集卡 GPU 画质增强与离线游戏字幕 HUD 工�
 </p>
 
 <p align="center"><sub>专业模式工作台 · 实时帧率与上屏遥测 · 外置「识别 30 帧主机游戏（去除重复帧）」与 2.2.5 补帧丝滑控制</sub></p>
+
+<p align="center">
+  <img src="docs/images/veyramod/gamesub-hud-showcase.png" alt="VeyraMod 2.2.5.2-mod 四库字幕 HUD 精修实机渲染（警频毛玻璃卡片、空中/军方频道徽章与暖色动态歌词）" width="100%">
+</p>
+
+<p align="center"><sub>2.2.5.2-mod 专属四库字幕 HUD 精修（内置 <code>Hud.qml</code> 原生渲染）：深色毛玻璃警情面板 · 调度/空中/军方徽章 · 透明暖色歌词与实时进度条</sub></p>
 
 <p align="center">
   <img src="docs/images/veyramod/settings-look-light.png" alt="VeyraMod 设置与外观定制" width="100%">
@@ -88,7 +94,8 @@ Windows 实时视频 / 采集卡 GPU 画质增强与离线游戏字幕 HUD 工�
   - **不用下上面的标准包**，直接按显卡下齐 **1 套双分卷（共 2 个文件）** 到同一文件夹，用 7-Zip / Bandizip 右键解压 `.zip.001` 后一键导入，一次全齐：
     - **N 卡完整四库版（2.94 GiB）**：[分卷 1 (.zip.001)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.001) · [分卷 2 (.zip.002)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.002)
     - **A 卡完整四库版（3.12 GiB）**：[分卷 1 (.zip.001)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.001) · [分卷 2 (.zip.002)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.002)
-    - *(若只需单独获取四库离线字幕包，也可前往 [`liusihang/Veyra-LocalizationPlus`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/localizationplus-db-2026.12.7))*
+    - *(若已装好 2.2.5 四库，想补充最新 209 条军方语音，可前往 [`Veyra-LocalizationPlus v2.2.5.2`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/v2.2.5.2) 下载 64 MB 增量升级包；若只想单独获取离线四库，也可从同一发布页获取)*
+  - **采集卡四库字幕权限提示**：若采集卡画面正常但游戏字幕增强提示「当前片源没有可匹配的 PCM 音频」，请打开 Windows **设置 → 隐私和安全性 → 麦克风**，开启「允许桌面应用访问你的麦克风」后重启软件即可（Windows 将采集卡音频归类为录音设备）。
 
 #### 导入步骤（强烈推荐一键导入，不用手动翻 `app\runtime`）
 1. **软件内一键导入（最省事）**：打开 VeyraMod → **设置 → 组件与许可 → 点「选择官方目录导入…」**，直接选中刚才解压出来的官方文件夹。软件会自动识别官方 2.2.5 内部的 **`app\runtime\`**、`app\runtime_local\`（仅厂商组件）以及外层的 **`GameSub\`**，自动复制到当前安装目录并弹出重启确认框。
