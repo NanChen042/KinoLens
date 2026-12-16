@@ -163,19 +163,25 @@ Popup {
     background: null
 
     enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.d(120); easing.type: Easing.OutCubic }
+        ParallelAnimation {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.d(150); easing.type: Easing.OutCubic }
+            NumberAnimation { target: motion; property: "dy"; from: pop.above ? 6 : -6; to: 0; duration: Theme.d(170); easing.type: Easing.OutCubic }
+        }
     }
     exit: Transition {
-        NumberAnimation { property: "opacity"; to: 0; duration: Theme.d(80); easing.type: Easing.OutCubic }
+        ParallelAnimation {
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.d(100); easing.type: Easing.OutCubic }
+            NumberAnimation { target: motion; property: "dy"; to: pop.above ? 4 : -4; duration: Theme.d(100); easing.type: Easing.OutCubic }
+        }
     }
     QtObject {
         id: motion
         property real s: 1
         property real dy: 0
-        // Set once the opening spring first reaches 1; holdLanding keeps it there.
+        // Set once the opening motion finishes; holdLanding keeps it snapped cleanly.
         property bool opening: false
         property bool landed: false
-        onSChanged: if (opening && s >= 1) landed = true
+        onDyChanged: if (opening && Math.abs(dy) < 0.5) landed = true
         readonly property bool held: landed && pop.holdLanding
     }
 
@@ -200,10 +206,10 @@ Popup {
             Scale {
                 origin.x: pop.originX
                 origin.y: pop.above ? pop.height : 0
-                xScale: motion.held ? 1 : motion.s
-                yScale: motion.held ? 1 : motion.s
+                xScale: 1
+                yScale: 1
             },
-            Translate { y: motion.held ? 0 : motion.dy }
+            Translate { y: motion.held ? 0 : Math.round(motion.dy) }
         ]
         Loader {
             active: !(typeof vySoftwareUi !== "undefined" && vySoftwareUi)

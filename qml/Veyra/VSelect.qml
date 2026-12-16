@@ -18,19 +18,30 @@ Rectangle {
     implicitWidth: 150
     implicitHeight: compactLabel ? 32 : Math.max(32, valueLabel.implicitHeight + 10)
     radius: Theme.rCtl
-    // Soft filled input surface with smooth border fade and open-state accent highlight.
+    // Crisp elevated minimalist input surface: pure white in Light, clean slate/indigo in Dark/Dusk.
     opacity: enabled ? 1 : 0.45
     color: Theme.light
-         ? ((hover.hovered || menu.visible) ? "#FFFFFF" : "#F6F7F9")
-         : ((hover.hovered || menu.visible) ? Theme.tint(0.095) : Theme.tint(0.055))
+         ? ((hover.hovered && !menu.visible) ? "#FAFBFD" : "#FFFFFF")
+         : Theme.dusk
+         ? ((hover.hovered || menu.visible) ? "#2B2847" : "#23203B")
+         : ((hover.hovered || menu.visible) ? "#27272F" : "#1F1F26")
     border.width: 1
     border.color: (activeFocus || menu.visible)
-                ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.65)
+                ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.72)
                 : hover.hovered
-                ? (Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.18) : Qt.rgba(1, 1, 1, 0.16))
-                : (Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.09) : Qt.rgba(1, 1, 1, 0.08))
+                ? (Theme.light ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.42) : Qt.rgba(1, 1, 1, 0.20))
+                : (Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.14) : Qt.rgba(1, 1, 1, 0.10))
     Behavior on color { ColorAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
     Behavior on border.color { ColorAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
+    Rectangle {
+        z: -1
+        visible: sel.enabled
+        anchors.fill: parent
+        anchors.topMargin: 1
+        anchors.bottomMargin: -1
+        radius: sel.radius
+        color: Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.04) : Qt.rgba(0, 0, 0, 0.22)
+    }
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     function openMenu() { menu.openAt(sel, "down") }
     TapHandler { gesturePolicy: TapHandler.WithinBounds; longPressThreshold: 0; onTapped: sel.openMenu() }
