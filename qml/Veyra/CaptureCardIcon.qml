@@ -29,9 +29,10 @@ Item {
     readonly property color bodyBot: Theme.light
         ? Qt.tint("#FFFFFF", Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.10))
         : Theme.dusk ? "#1B1732" : "#1C1D25"
-    readonly property color bodyStroke: Theme.light
+    property color bodyStroke: Theme.light
         ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, hovered ? 0.85 : 0.65)
         : Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, hovered ? 0.90 : 0.68)
+    Behavior on bodyStroke { ColorAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } }
     readonly property color ledColor: live ? Theme.ok : Theme.accent
 
     Shape {
@@ -39,7 +40,8 @@ Item {
         width: 48
         height: 48
         anchors.centerIn: parent
-        scale: Math.min(art.width, art.height) / 48
+        scale: (Math.min(art.width, art.height) / 48) * ((!Theme.reduced && art.hovered) ? 1.04 : 1.0)
+        Behavior on scale { NumberAnimation { duration: Theme.d(220); easing.type: Easing.OutCubic } }
         antialiasing: true
         preferredRendererType: (typeof vySoftwareUi !== "undefined" && vySoftwareUi)
             ? Shape.GeometryRenderer : Shape.CurveRenderer

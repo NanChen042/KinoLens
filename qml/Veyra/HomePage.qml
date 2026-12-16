@@ -183,14 +183,18 @@ VPage {
                 implicitHeight: root.compact ? 66 : 80
                 radius: 12
                 color: heroHover.hovered ? (Theme.light ? "#FFFFFF" : Theme.card3) : Theme.card2
-                border.width: (activeFocus || heroHover.hovered || !Theme.light) ? 1 : 0
+                border.width: 1
                 border.color: (activeFocus || heroHover.hovered)
                     ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, Theme.light ? 0.55 : 0.60)
-                    : Theme.stroke
-                Behavior on color { ColorAnimation { duration: Theme.d(160) } }
-                Behavior on border.color { ColorAnimation { duration: Theme.d(160) } }
+                    : (Theme.light ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0) : Theme.stroke)
+                Behavior on color { ColorAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } }
+                Behavior on border.color { ColorAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } }
                 scale: (heroTap.pressed && !captureHeroCard.pointerOverBtn) ? 0.99 : 1.0
                 Behavior on scale { NumberAnimation { duration: Theme.d(300); easing.bezierCurve: Theme.spring } }
+                transform: Translate {
+                    y: (!Theme.reduced && heroHover.hovered && !heroTap.pressed) ? -1.5 : 0
+                    Behavior on y { NumberAnimation { duration: Theme.d(220); easing.type: Easing.OutCubic } }
+                }
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
                 Accessible.name: qsTr("采集卡")
@@ -286,14 +290,18 @@ VPage {
                         implicitHeight: root.compact ? 56 : 64
                         radius: 12
                         color: cardHover.hovered ? (Theme.light ? "#FFFFFF" : Theme.card3) : Theme.card2
-                        border.width: (activeFocus || cardHover.hovered || !Theme.light) ? 1 : 0
+                        border.width: 1
                         border.color: (activeFocus || cardHover.hovered)
                             ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, Theme.light ? 0.50 : 0.55)
-                            : Theme.stroke
-                        Behavior on color { ColorAnimation { duration: Theme.d(160) } }
-                        Behavior on border.color { ColorAnimation { duration: Theme.d(160) } }
+                            : (Theme.light ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0) : Theme.stroke)
+                        Behavior on color { ColorAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } }
+                        Behavior on border.color { ColorAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } }
                         scale: cardTap.pressed ? 0.98 : 1.0
                         Behavior on scale { NumberAnimation { duration: Theme.d(300); easing.bezierCurve: Theme.spring } }
+                        transform: Translate {
+                            y: (!Theme.reduced && cardHover.hovered && !cardTap.pressed) ? -1.5 : 0
+                            Behavior on y { NumberAnimation { duration: Theme.d(220); easing.type: Easing.OutCubic } }
+                        }
                         activeFocusOnTab: true
                         Accessible.role: Accessible.Button
                         Accessible.name: modelData.title
@@ -316,6 +324,9 @@ VPage {
                                 name: srcCard.modelData.glyph
                                 size: 20
                                 color: cardHover.hovered ? Theme.accent : Theme.t2
+                                scale: (!Theme.reduced && cardHover.hovered) ? 1.06 : 1.0
+                                Behavior on color { ColorAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } }
+                                Behavior on scale { NumberAnimation { duration: Theme.d(220); easing.type: Easing.OutCubic } }
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
@@ -346,6 +357,12 @@ VPage {
                                 size: 12
                                 color: cardHover.hovered ? Theme.accent : Theme.t3
                                 opacity: cardHover.hovered ? 0.95 : 0.35
+                                Behavior on color { ColorAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } }
+                                Behavior on opacity { NumberAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } }
+                                transform: Translate {
+                                    x: (!Theme.reduced && cardHover.hovered) ? 2 : 0
+                                    Behavior on x { NumberAnimation { duration: Theme.d(220); easing.type: Easing.OutCubic } }
+                                }
                             }
                         }
                         HoverHandler { id: cardHover; cursorShape: Qt.PointingHandCursor }
