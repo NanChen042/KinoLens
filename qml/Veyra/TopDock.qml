@@ -265,19 +265,15 @@ Item {
                     border.color: Theme.light ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(1, 1, 1, 0.26)
                     Behavior on color { ColorAnimation { duration: Theme.d(180) } }
                 }
-                Image {
+                VIcon {
                     anchors.centerIn: parent
-                    width: 20
-                    height: 20
-                    source: Theme.logoImage
-                    sourceSize.width: 48
-                    sourceSize.height: 48
-                    fillMode: Image.PreserveAspectFit
-                    smooth: true
-                    mipmap: true
+                    name: "home"
+                    size: 16
+                    strokeWidth: 1.7
                     scale: dockRoot.currentPage === "home" ? 1.06 : 1.0
                     Behavior on scale { NumberAnimation { duration: Theme.d(220); easing.type: Easing.OutCubic } }
-                    opacity: dockRoot.currentPage === "home" ? 1.0 : (logoHover.hovered ? 0.94 : 0.72)
+                    color: dockRoot.currentPage === "home" ? Theme.accent : Theme.dockFg
+                    opacity: dockRoot.currentPage === "home" ? 1.0 : (logoHover.hovered ? 0.92 : 0.56)
                     Behavior on opacity { NumberAnimation { duration: Theme.d(180) } }
                 }
                 HoverHandler { id: logoHover; cursorShape: Qt.PointingHandCursor }

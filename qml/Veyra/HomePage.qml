@@ -96,14 +96,14 @@ VPage {
             MultiEffect {
                 source: logoImg
                 anchors.fill: logoImg
-                visible: !root.introHold && !Theme.light
+                visible: !root.introHold
                 shadowEnabled: true
-                shadowColor: Theme.dusk ? "#F396CE" : "#FFFFFF"
+                shadowColor: Theme.light ? Qt.rgba(0.08, 0.11, 0.18, 1.0) : (Theme.dusk ? "#F396CE" : "#FFFFFF")
                 shadowHorizontalOffset: 0
-                shadowVerticalOffset: 0
+                shadowVerticalOffset: Theme.light ? 8 : 0
                 blurMax: 64
-                shadowBlur: 0.625 + 0.3125 * mark.breath
-                shadowOpacity: (Theme.dusk ? 0.22 : 0.35) + 0.2 * mark.breath
+                shadowBlur: Theme.light ? 0.45 : (0.625 + 0.3125 * mark.breath)
+                shadowOpacity: Theme.light ? 0.24 : ((Theme.dusk ? 0.22 : 0.35) + 0.2 * mark.breath)
             }
         }
 
