@@ -23,7 +23,7 @@
 </p>
 
 <p>
-  <b>Version: <code>2.2.5.2-mod</code></b> · Windows 11 x64 · DirectX 12 · NVIDIA &amp; AMD · Updated: <b>2026-12-15</b>
+  <b>Version: <code>2.2.5.3-mod</code></b> · Windows 11 x64 · DirectX 12 · NVIDIA &amp; AMD · Updated: <b>2026-12-16</b>
 </p>
 
 <sub>Independent customized distribution · Built atop open-source Veyra &amp; LocalizationPlus</sub>
@@ -66,7 +66,7 @@ Open-source CI builds exclude proprietary vendor GPU runtimes (`runtime/`) and t
 #### Import Steps & Tips
 1. **One-click importer**: Open VeyraMod → **Settings → Components & Licenses → Import Folder…**, then select the extracted folder. VeyraMod automatically locates `runtime/` (including nested `app\runtime\`), `runtime_local/`, and `GameSub/`, runs `gamesub.prepare_resources`, and generates `GameSub/update-version.json`. After restarting, you can safely delete the temporary downloaded files.
 2. **Capture-card audio permission tip**: If capture-card video plays normally but GameSub reports no matchable PCM audio, enable Windows **Settings → Privacy & security → Microphone → Let desktop apps access your microphone** and restart VeyraMod.
-3. **In-app silent upgrades**: VeyraMod automatically checks `NanChen042/VeyraMod` for new 3- or 4-segment releases (e.g. `2.2.5.2-mod`), with progress bar, mirror fallback, SHA-256 verification, and silent upgrade preserving `runtime/` and `GameSub/`.
+3. **In-app silent upgrades**: VeyraMod automatically checks `NanChen042/VeyraMod` for new 3- or 4-segment releases (e.g. `2.2.5.3-mod`), with progress bar, mirror fallback, SHA-256 verification, and silent upgrade preserving `runtime/` and `GameSub/`.
 
 <details>
 <summary>Manual folder layout reference (optional)</summary>
@@ -137,7 +137,7 @@ D:\Game\VeyraMod\
 
 ---
 
-## Highlights & Latest Update (`2.2.5.2-mod`)
+## Highlights & Latest Update (`2.2.5.3-mod`)
 
 ### VeyraMod Customizations
 - **Complete Brand & Data Isolation**: Isolated data, caches, screenshots, recordings, and startup registry keys (`%LOCALAPPDATA%\VeyraMod`, `runtime_local/user-data-veyramod`, `Pictures/VeyraMod`, `Videos/VeyraMod`).
@@ -145,7 +145,22 @@ D:\Game\VeyraMod\
 - **Built-In Refined GameSub HUD**: Prioritizes VeyraMod's custom lyrics and obsidian-glass police HUD so imported packs or plugin updates never overwrite your HUD look while preserving custom `GameSub/ui/hud-layout.json` files.
 - **Streamlined Sources**: Focuses on local video, capture cards, screen capture, Minimal/List/Nodes/Color/Export workflows without sponsor or external streaming clutter.
 
-### Latest Update · `2.2.5.2-mod`
+### Latest Update · `2.2.5.3-mod`
+- **New App Icon & Independent Dusk Theme**: Full `16–256px` Titanium Cinema Lens app icon (with updated Light/Dark home and intros), while preserving the independent Dusk `wordmark-dusk` artwork and `DuskIntro`; unified the `TopDock` home button with tooltip and accessibility metadata.
+- **Modern Minimalist Popups & UI Polish**:
+  - Introduced unified minimalist `VToast` notifications (replacing legacy bright-green boxes with clean status badges, hover-pause, click-to-dismiss, integer-pixel slides, and automatic clearance below update banners and Pro/Node toolbars);
+  - Upgraded `VMenu`, `VSelect`, and `ToolTip` to crisp opaque concentric floating surfaces with software-UI contact shadows, zero glyph-warping unfold slides, taller `540px` menus with visible scrollbars/bottom fade cues, and decluttered scenario preset menus;
+  - Redesigned the Home resume pill, switched the 4 launcher cards to clean color-only hover transitions without double-tap overlap, and completed `VRise` entrance coverage;
+  - Tidied **Settings → Appearance**: moved ultrawide side backgrounds below core theme controls, clarified 21:9/32:9 applicability, compacted previews, and auto-hid brightness when Black is selected.
+- **Core Logic & Stability Fixes**:
+  - **Background Official Folder Importer**: Moved directory copy and `prepare_resources` unpacking onto a worker thread (`std::jthread`) with live progress bar, double-click guard, and dedicated restart prompt so importing 3 GB packs never freezes the UI;
+  - **In-App Updater Hardening**: Automatically falls back from mirror to GitHub direct on SHA-256 mismatch, blocks updates while exporting or recording, and uses `ShellExecuteExW` on Windows so cancelling UAC never quits the app;
+  - **Active Scenario Tracking**: Applying any of the 6 recommended scenario presets now displays its active name and checkmark instead of falling back to "Custom" (resetting automatically when parameters are edited);
+  - **Additional Fixes**: Replaced non-existent `onHasSourceChanged` in `ProPerfOrbs`, fixed TopDock indicator highlight on Export (`exp`), made `gameSubHudConfig` dynamically refreshable without restart, added `vySoftwareUi` + `uiDeviceGeneration` fallbacks on accent swatch `Shape`s, and tagged manifest components cleanly.
+
+<details>
+<summary>Previous update · 2.2.5.2-mod</summary>
+
 - **High-Value Community Fixes**:
   - **`#664`** Preserve NR/FG history when the capture preview clock retimes a continuous timeline;
   - **`#629`** Hash only compiled QML files (`*.qml/*.js/*.mjs/qmldir`) for disk-cache selection (skips 39 MB of fonts/images);
@@ -162,6 +177,8 @@ D:\Game\VeyraMod\
   - Merged transparent warm-amber lyrics (fixing mid-line progress bar start fraction & animated equalizer) and obsidian-glass police cards;
   - Auto-generated `GameSub/update-version.json` to fix GameSub self-update check errors;
   - Extended `python.exe` teardown wait to 1500ms (eliminating exit `QProcess` errors) and preserved confirmed police status across transient `stale PCM` audio gaps.
+
+</details>
 
 <details>
 <summary>Previous update · 2.2.5.1-mod</summary>
