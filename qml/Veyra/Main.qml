@@ -1955,7 +1955,7 @@ Window {
                               ? veyra.preferences.palette : "dusk"
         if (veyra.preferences.introAnimation !== false
                 && !veyra.reducedMotion && root.page === "home" && Object.keys(root.test).length === 0) {
-            root.introPalette = activePalette === "light" ? "light" : "classic"
+            root.introPalette = activePalette
             homePage.introHold = true
             introLoader.active = true
         }
