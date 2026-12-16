@@ -23,16 +23,17 @@ Popup {
     // Optional local-window bottom boundary for upward menus. The fullscreen
     // cinema bar uses this to keep a popover clear of the 92px playback pill.
     property real aboveLimit: -1
+    readonly property bool hasChecks: items.some(o => o && o.checked === true)
     readonly property real menuAvailableWidth: Math.max(1, (parent ? parent.width : 640) - 16)
     readonly property real measuredWidth: {
         let widest = (title.length > 0 ? titleMetrics.advanceWidth(title) + 32 : 0)
         for (const o of items) {
-            const extra = 44 + (o.icon ? 24 : 0) + (o.tag ? labelMetrics.advanceWidth(o.tag) + 26 : 0)
+            const extra = (hasChecks ? 42 : 24) + (o.icon ? 24 : 0) + (o.tag ? labelMetrics.advanceWidth(o.tag) + 26 : 0)
             widest = Math.max(widest, labelMetrics.advanceWidth(o.label || o.head || "") + extra)
         }
         return widest
     }
-    width: Math.min(menuAvailableWidth, Math.max(180, anchorItem ? anchorItem.width : 0, Math.min(360, measuredWidth)))
+    width: Math.min(menuAvailableWidth, Math.max(148, anchorItem ? anchorItem.width : 0, Math.min(360, measuredWidth)))
     FontMetrics { id: labelMetrics; font.family: Theme.fontUi; font.pixelSize: Theme.fsBody; font.weight: Font.Medium }
     FontMetrics { id: titleMetrics; font.family: Theme.fontUi; font.pixelSize: 11; font.weight: Font.Medium }
     signal picked(int index, var item)
@@ -66,12 +67,12 @@ Popup {
         let px = placement === "down"
             ? Math.max(8, Math.min(r.x, win.width - pw - 8))
             : Math.max(8, Math.min(r.x + anchorItem.width / 2 - pw / 2, win.width - pw - 8))
-        let py = placement === "down" ? r.y + anchorItem.height + 4 : r.y - ph - 6
+        let py = placement === "down" ? r.y + anchorItem.height + 6 : r.y - ph - 8
         if (placement !== "down" && aboveLimit >= 0)
             py = Math.min(py, aboveLimit - ph)
         if (py < 8)
-            py = placement !== "down" && aboveLimit >= 0 ? 8 : r.y + anchorItem.height + 4
-        if (py + ph > win.height - 8) py = Math.max(8, r.y - ph - 6)
+            py = placement !== "down" && aboveLimit >= 0 ? 8 : r.y + anchorItem.height + 6
+        if (py + ph > win.height - 8) py = Math.max(8, r.y - ph - 8)
         above = py < r.y
         originX = r.x + anchorItem.width / 2 - px
         const p = parent.mapFromItem(win, px, py)
@@ -155,21 +156,21 @@ Popup {
     // Takes focus so Esc closes it (CloseOnEscape needs the popup focused).
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-    implicitHeight: Math.min(420, Math.max(1, (parent ? parent.height : 640) - 16), col.implicitHeight + 12)
+    implicitHeight: Math.min(420, Math.max(1, (parent ? parent.height : 640) - 16), col.implicitHeight + 10)
     background: null
 
     enter: Transition {
         ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.d(120); easing.type: Easing.OutCubic }
-            NumberAnimation { target: motion; property: "s"; from: 0.98; to: 1; duration: Theme.d(120); easing.type: Easing.OutCubic }
-            NumberAnimation { target: motion; property: "dy"; from: 4; to: 0; duration: Theme.d(120); easing.type: Easing.OutCubic }
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.d(160); easing.type: Easing.OutCubic }
+            NumberAnimation { target: motion; property: "s"; from: 0.97; to: 1; duration: Theme.d(160); easing.type: Easing.OutCubic }
+            NumberAnimation { target: motion; property: "dy"; from: pop.above ? 5 : -5; to: 0; duration: Theme.d(160); easing.type: Easing.OutCubic }
         }
     }
     exit: Transition {
         ParallelAnimation {
-            NumberAnimation { property: "opacity"; to: 0; duration: Theme.d(90); easing.type: Easing.OutCubic }
-            NumberAnimation { target: motion; property: "s"; to: 0.98; duration: Theme.d(90); easing.type: Easing.OutCubic }
-            NumberAnimation { target: motion; property: "dy"; to: 3; duration: Theme.d(90); easing.type: Easing.OutCubic }
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.d(100); easing.type: Easing.OutCubic }
+            NumberAnimation { target: motion; property: "s"; to: 0.98; duration: Theme.d(100); easing.type: Easing.OutCubic }
+            NumberAnimation { target: motion; property: "dy"; to: pop.above ? 3 : -3; duration: Theme.d(100); easing.type: Easing.OutCubic }
         }
     }
     QtObject {
@@ -188,7 +189,7 @@ Popup {
     contentItem: Item {
         // Cut out of the native video window (main.cpp syncVideoCovers).
         objectName: "videoCover"
-        property real coverRadius: Theme.rCard
+        property real coverRadius: 11
         focus: true
         Keys.onUpPressed: pop.stepKey(-1)
         Keys.onDownPressed: pop.stepKey(1)
@@ -216,8 +217,7 @@ Popup {
                 Rectangle {
                     id: shadowSrc
                     anchors.fill: parent
-                    anchors.margins: 8
-                    radius: Theme.rCard
+                    radius: 11
                     color: "black"
                     visible: false
                 }
@@ -225,24 +225,56 @@ Popup {
                     source: shadowSrc
                     anchors.fill: shadowSrc
                     shadowEnabled: true
-                    shadowColor: Theme.light ? Qt.rgba(0, 0, 0, 0.14) : Qt.rgba(0, 0, 0, 0.55)
-                    shadowBlur: 0.75
+                    shadowColor: Theme.light ? Qt.rgba(0.06, 0.09, 0.16, 0.14) : Qt.rgba(0, 0, 0, 0.52)
+                    shadowBlur: 0.72
                     blurMax: 28
-                    shadowVerticalOffset: 8
+                    shadowVerticalOffset: 6
                     autoPaddingEnabled: true
+                }
+            }
+        }
+        Loader {
+            active: typeof vySoftwareUi !== "undefined" && vySoftwareUi
+            anchors.fill: parent
+            sourceComponent: Item {
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.leftMargin: -3; anchors.rightMargin: -3
+                    anchors.topMargin: -1; anchors.bottomMargin: -7
+                    radius: 14
+                    color: Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.055) : Qt.rgba(0, 0, 0, 0.24)
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.leftMargin: -1; anchors.rightMargin: -1
+                    anchors.topMargin: 0; anchors.bottomMargin: -2
+                    radius: 12
+                    color: Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.08) : Qt.rgba(0, 0, 0, 0.34)
                 }
             }
         }
         Rectangle {
             anchors.fill: parent
-            radius: Theme.rCard
-            color: Theme.popover
+            radius: 11
+            color: Theme.light ? Qt.rgba(0.996, 0.997, 1.0, 0.98)
+                 : Theme.dusk  ? Qt.rgba(0.118, 0.108, 0.200, 0.97)
+                               : Qt.rgba(0.106, 0.109, 0.133, 0.97)
             border.width: 1
-            border.color: Theme.stroke2
+            border.color: Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.085) : Qt.rgba(1, 1, 1, 0.11)
+            Rectangle {
+                anchors.top: parent.top
+                anchors.topMargin: 1
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
+                height: 1
+                color: Theme.light ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(1, 1, 1, 0.10)
+            }
         }
         Flickable {
             anchors.fill: parent
-            anchors.margins: 4
+            anchors.margins: 5
             clip: true
             contentHeight: col.implicitHeight
             implicitHeight: col.implicitHeight
@@ -251,7 +283,7 @@ Popup {
             ColumnLayout {
                 id: col
                 width: parent.width
-                spacing: 1
+                spacing: 2
                 // .pop h6
                 Text {
                     visible: pop.title.length > 0
@@ -259,14 +291,16 @@ Popup {
                     Layout.minimumWidth: 0
                     wrapMode: Text.Wrap
                     Layout.topMargin: 4
-                    Layout.bottomMargin: 4
-                    Layout.leftMargin: 8
-                    Layout.rightMargin: 8
+                    Layout.bottomMargin: 3
+                    Layout.leftMargin: 10
+                    Layout.rightMargin: 10
                     text: pop.title
                     color: Theme.t3
                     font.family: Theme.fontUi
                     font.pixelSize: 11
-                    font.weight: Font.Medium
+                    font.weight: Font.DemiBold
+                    font.letterSpacing: 0.4
+                    opacity: 0.8
                     renderType: Theme.textRender
                 }
                 Repeater {
@@ -281,7 +315,10 @@ Popup {
                             id: sepC
                             Item {
                                 implicitHeight: 9
-                                Rectangle { x: 6; width: parent.width - 12; y: 4; height: 1; color: Theme.stroke }
+                                Rectangle {
+                                    x: 10; width: parent.width - 20; y: 4; height: 1
+                                    color: Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.065) : Qt.rgba(1, 1, 1, 0.075)
+                                }
                             }
                         }
                         Component {
@@ -298,14 +335,26 @@ Popup {
                         }
                         Component {
                             id: optC
-                            // Compact native menu option row (30px standard desktop height).
+                            // Compact modern minimalist menu option row.
                             Rectangle {
-                                implicitHeight: Math.max(30, optRow.implicitHeight + 10)
-                                radius: Theme.rCtl
+                                implicitHeight: Math.max(32, optRow.implicitHeight + 10)
+                                radius: 7
                                 opacity: row.modelData.disabled ? 0.4 : 1
-                                color: (optHover.hovered || pop.keyIndex === row.index) && !row.modelData.disabled
-                                     ? Theme.tint(Theme.light ? 0.06 : 0.08)
-                                     : (pop.checks[row.index] === true ? Theme.accentSoft : "transparent")
+                                color: {
+                                    const hot = (optHover.hovered || pop.keyIndex === row.index) && !row.modelData.disabled
+                                    if (pop.checks[row.index] === true) {
+                                        return Theme.light
+                                            ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, hot ? 0.13 : 0.085)
+                                            : Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, hot ? 0.20 : 0.14)
+                                    }
+                                    if (hot) {
+                                        return Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.055) : Qt.rgba(1, 1, 1, 0.08)
+                                    }
+                                    return "transparent"
+                                }
+                                Behavior on color { ColorAnimation { duration: Theme.d(140); easing.type: Easing.OutCubic } }
+                                scale: (!Theme.reduced && optTap.pressed) ? 0.985 : 1.0
+                                Behavior on scale { NumberAnimation { duration: Theme.d(140); easing.type: Easing.OutCubic } }
                                 border.width: pop.keyIndex === row.index ? 1 : 0
                                 border.color: Theme.accent
                                 Accessible.role: Accessible.MenuItem
@@ -316,9 +365,16 @@ Popup {
                                     id: optRow
                                     anchors.left: parent.left; anchors.right: parent.right
                                     anchors.verticalCenter: parent.verticalCenter
-                                    anchors.leftMargin: 9; anchors.rightMargin: 9
-                                    spacing: 8
-                                    VIcon { visible: !!row.modelData.icon; name: row.modelData.icon || ""; size: 14; color: Theme.t2 }
+                                    anchors.leftMargin: 10; anchors.rightMargin: 10
+                                    spacing: 9
+                                    VIcon {
+                                        visible: !!row.modelData.icon
+                                        name: row.modelData.icon || ""
+                                        size: 14
+                                        color: row.modelData.danger === true ? Theme.err
+                                             : (optHover.hovered || pop.checks[row.index] === true) ? Theme.accent : Theme.t3
+                                        Behavior on color { ColorAnimation { duration: Theme.d(150); easing.type: Easing.OutCubic } }
+                                    }
                                     ColumnLayout {
                                         Layout.fillWidth: true
                                         Layout.minimumWidth: 0
@@ -332,9 +388,10 @@ Popup {
                                             color: row.modelData.danger === true ? Theme.err
                                                    : row.modelData.gold === true ? Theme.warn
                                                    : (pop.checks[row.index] === true ? Theme.accent : Theme.t1)
+                                            Behavior on color { ColorAnimation { duration: Theme.d(140); easing.type: Easing.OutCubic } }
                                             font.family: Theme.fontUi
                                             font.pixelSize: Theme.fsBody
-                                            font.weight: pop.checks[row.index] === true ? Font.DemiBold : Font.Normal
+                                            font.weight: pop.checks[row.index] === true ? Font.DemiBold : Font.Medium
                                             renderType: Theme.textRender
                                             elide: Text.ElideRight
                                         }
@@ -351,6 +408,7 @@ Popup {
                                     VTag { visible: !!row.modelData.tag; text: row.modelData.tag || ""; kind: row.modelData.tagKind || "" }
                                     // .chk: margin-left auto, accent, .4 -> 1 on the spring.
                                     VIcon {
+                                        visible: pop.hasChecks
                                         name: "check"
                                         color: Theme.accent
                                         readonly property bool on: pop.checks[row.index] === true
@@ -362,6 +420,7 @@ Popup {
                                 }
                                 HoverHandler { id: optHover; enabled: !row.modelData.disabled; cursorShape: Qt.PointingHandCursor }
                                 TapHandler {
+                                    id: optTap
                                     enabled: !row.modelData.disabled
                                     gesturePolicy: TapHandler.WithinBounds
                                     longPressThreshold: 0
