@@ -32,7 +32,7 @@ RowLayout {
     }
     Connections {
         target: veyra
-        function onHasSourceChanged() { orbsRow.syncChainTiming() }
+        function onMediaStateChanged() { orbsRow.syncChainTiming() }
         function onTelemetryChanged() { orbsRow.syncChainTiming() }
     }
     Component.onCompleted: syncChainTiming()

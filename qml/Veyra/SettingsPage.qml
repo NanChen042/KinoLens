@@ -358,31 +358,32 @@ VPage {
                                         required property var modelData
                                         readonly property bool on: Theme.accentName === modelData.id
                                         readonly property color dotColor: Theme.light ? modelData.lightHex : Theme.dusk ? modelData.duskHex : modelData.darkHex
+                                        readonly property int devGen: (typeof veyra !== "undefined" && veyra) ? (veyra.uiDeviceGeneration || 0) : 0
                                         objectName: "set-accent-" + modelData.id
                                         width: 28; height: 28
                                         Shape {
                                             anchors.fill: parent
                                             visible: swatchWrap.on
-                                            preferredRendererType: Shape.CurveRenderer
+                                            preferredRendererType: (typeof vySoftwareUi !== "undefined" && vySoftwareUi) ? Shape.GeometryRenderer : Shape.CurveRenderer
                                             opacity: 0.55
                                             ShapePath {
                                                 fillColor: "transparent"
                                                 strokeColor: swatchWrap.dotColor
                                                 strokeWidth: 1.8
-                                                PathAngleArc { centerX: 14; centerY: 14; radiusX: 12.8; radiusY: 12.8; startAngle: 0; sweepAngle: 360 }
+                                                PathAngleArc { centerX: 14; centerY: 14; radiusX: 12.8; radiusY: 12.8; startAngle: swatchWrap.devGen % 2 ? 0.01 : 0; sweepAngle: 360 }
                                             }
                                         }
                                         Shape {
                                             anchors.centerIn: parent
                                             width: 20; height: 20
-                                            preferredRendererType: Shape.CurveRenderer
+                                            preferredRendererType: (typeof vySoftwareUi !== "undefined" && vySoftwareUi) ? Shape.GeometryRenderer : Shape.CurveRenderer
                                             scale: swatchWrap.on ? 1.06 : swHover.hovered ? 1.08 : 1.0
                                             Behavior on scale { NumberAnimation { duration: Theme.d(260); easing.bezierCurve: Theme.spring } }
                                             ShapePath {
                                                 fillColor: swatchWrap.dotColor
                                                 strokeColor: Theme.light ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.22)
                                                 strokeWidth: 1
-                                                PathAngleArc { centerX: 10; centerY: 10; radiusX: 9.2; radiusY: 9.2; startAngle: 0; sweepAngle: 360 }
+                                                PathAngleArc { centerX: 10; centerY: 10; radiusX: 9.2; radiusY: 9.2; startAngle: swatchWrap.devGen % 2 ? 0.01 : 0; sweepAngle: 360 }
                                             }
                                         }
                                         HoverHandler { id: swHover; cursorShape: Qt.PointingHandCursor }
@@ -1078,6 +1079,7 @@ VPage {
                     Layout.fillWidth: true
                     spacing: 12
                     visible: root.section === "gamesub"
+                    onVisibleChanged: if (visible && typeof veyra.refreshGameSubHudConfig === "function") veyra.refreshGameSubHudConfig()
                     readonly property bool radioEnabled: Number(veyra.preferences.gameSubRadioEnabled ?? 1) !== 0
                     readonly property bool npcEnabled: Number(veyra.preferences.gameSubNpcEnabled ?? 1) !== 0
                     readonly property bool belowDialogueAllowed: veyra.gameSubDisplayMode !== 2 || !(radioEnabled || npcEnabled)
@@ -1156,7 +1158,7 @@ VPage {
                             label: qsTr("使用自定义 HUD 布局")
                             hint: secGameSub.customHudAvailable
                                 ? qsTr("开启时使用自定义布局，暂时锁定下方的预设位置与字号。关闭后恢复之前保存的预设。")
-                                : qsTr("当前使用内置预设。请将编辑器导出的 hud-layout.json 放入 GameSub/ui，再重启播放器。")
+                                : qsTr("当前使用内置预设。将编辑器导出的 hud-layout.json 放入 GameSub/ui 后重进本页即可自动识别。")
                             VSwitch {
                                 objectName: "set-gamesub-custom-hud"
                                 enabled: secGameSub.customHudAvailable || secGameSub.customHudRequested
@@ -2124,6 +2126,15 @@ VPage {
                     spacing: 12
                     visible: root.section === "comp"
                     onVisibleChanged: if (visible) veyra.refreshComponentList()
+                    readonly property var officialImport: veyra.officialImportState || ({})
+                    readonly property bool officialImporting: !!officialImport.active
+                    Connections {
+                        target: veyra
+                        ignoreUnknownSignals: true
+                        function onOfficialImportFinished(res) {
+                            if (res && res.ok && res.needsRestart) importRestart.open()
+                        }
+                    }
                     readonly property bool gpuRuntimeReady: {
                         const caps = veyra.effectCapabilities || ({})
                         if ((caps.dlss && caps.dlss.available) || (caps.vfg && caps.vfg.available)
@@ -2133,7 +2144,7 @@ VPage {
                             return true
                         }
                         const list = veyra.componentList || []
-                        return list.length > 5
+                        return list.some(item => !!item && (item.fromManifest === true || (item.loaded === true && item.name !== "AMD FRC (AMF)")))
                     }
                     readonly property bool gameSubReady: (veyra.gameSubDatabaseName || "").length > 0
                     readonly property bool allReady: gpuRuntimeReady && gameSubReady
@@ -2172,7 +2183,9 @@ VPage {
                         VRow {
                             objectName: "set-comp-import-official"
                             label: secComp.allReady ? qsTr("目录与重导") : qsTr("导入运行库")
-                            hint: secComp.allReady
+                            hint: secComp.officialImporting
+                                ? (secComp.officialImport.status || qsTr("正在导入官方目录…"))
+                                : secComp.allReady
                                 ? qsTr("上游更新组件时可重新选择官方目录覆盖导入")
                                 : qsTr("选中解压后的官方文件夹自动导入，升级自动保留")
                             Row {
@@ -2182,11 +2195,15 @@ VPage {
                                     primary: !secComp.allReady
                                     ghost: secComp.allReady
                                     iconName: "import"
-                                    text: secComp.allReady ? qsTr("重新导入…") : qsTr("导入官方目录…")
+                                    loading: secComp.officialImporting
+                                    enabled: !secComp.officialImporting
+                                    text: secComp.officialImporting
+                                          ? qsTr("导入中…")
+                                          : (secComp.allReady ? qsTr("重新导入…") : qsTr("导入官方目录…"))
                                     onClicked: {
                                         if (typeof veyra.importFromOfficialFolder === "function") {
                                             const res = veyra.importFromOfficialFolder()
-                                            if (res && res.ok && res.needsRestart) obsRestart.open()
+                                            if (res && res.ok && res.needsRestart && !res.started) importRestart.open()
                                         } else {
                                             veyra.openDataFolder()
                                         }
@@ -2208,6 +2225,28 @@ VPage {
                                         if (typeof veyra.openAppFolder === "function") veyra.openAppFolder()
                                         else veyra.openDataFolder()
                                     }
+                                }
+                            }
+                        }
+                        Item {
+                            visible: secComp.officialImporting
+                            Layout.fillWidth: true
+                            implicitHeight: 16
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.leftMargin: 12
+                                anchors.rightMargin: 12
+                                height: 6
+                                radius: 3
+                                color: Theme.tint(0.10)
+                                Rectangle {
+                                    height: parent.height
+                                    radius: 3
+                                    width: parent.width * Math.max(0.03, Math.min(1, (secComp.officialImport.percent || 0) / 100.0))
+                                    color: Theme.accent
+                                    Behavior on width { NumberAnimation { duration: Theme.d(140); easing.type: Easing.OutCubic } }
                                 }
                             }
                         }
@@ -2565,6 +2604,16 @@ VPage {
         text: qsTr("设置已保存，重启后生效。现在重启吗？当前播放或串流将停止。")
         acceptText: qsTr("是")
         rejectText: qsTr("否")
+        onAccepted: veyra.restartApplication()
+    }
+
+    VConfirm {
+        id: importRestart
+        objectName: "import-restart-confirm"
+        title: qsTr("导入完成，需要重启")
+        text: qsTr("运行库 / 字幕库已导入完成，需要重启软件以加载最新组件。现在重启吗？当前播放或串流将停止。")
+        acceptText: qsTr("立即重启")
+        rejectText: qsTr("稍后重启")
         onAccepted: veyra.restartApplication()
     }
 

@@ -98,6 +98,11 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
     auto* checker = new UpdateChecker(version(), this);
     updates_ = checker;
     connect(checker, &UpdateChecker::notice, this, &QmlPlayerBridge::notice);
+    checker->setBusyReasonProvider([this]() -> QString {
+        if (exportRunning()) return tr("当前正在导出视频，请先等待导出完成或取消后再更新");
+        if (recording()) return tr("当前正在录制视频，请先停止录制后再更新");
+        return {};
+    });
     createPerfDiagnostics();
     impl_->playlist = new PlaylistModel(utf8Of((impl_->dataDir / L"playlist.v1.json").wstring()), this);
     connect(impl_->playlist, &PlaylistModel::playRequested, this, [this](const QString& path) {

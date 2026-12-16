@@ -13,6 +13,13 @@
 #include <QVersionNumber>
 #include <QDebug>
 #include <algorithm>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <shellapi.h>
+#endif
 
 namespace veyra::ui {
 namespace {
@@ -246,11 +253,22 @@ void UpdateChecker::resetDownloadState(bool removePartFile) {
     downloadStatus_.clear();
 }
 
+void UpdateChecker::setBusyReasonProvider(std::function<QString()> provider) {
+    busyReasonProvider_ = std::move(provider);
+}
+
 void UpdateChecker::downloadAndInstall() {
     if (downloading_) return;
     if (!installerAvailable()) {
         openRelease();
         return;
+    }
+    if (busyReasonProvider_) {
+        const QString reason = busyReasonProvider_();
+        if (!reason.isEmpty()) {
+            emit notice(reason, true);
+            return;
+        }
     }
     const QString tempBase = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
     const QString updateDir = QDir(tempBase).filePath(QStringLiteral("VeyraMod-Updates"));
@@ -426,6 +444,15 @@ void UpdateChecker::finishInstallerDownload() {
     if (!expectedSha256_.isEmpty() && downloadHash_) {
         const QString actual = QString::fromLatin1(downloadHash_->result().toHex()).toLower();
         if (actual != expectedSha256_) {
+            if (downloadUsingMirror_) {
+                qWarning().noquote() << "[auto-update] mirror SHA-256 mismatch, falling back to GitHub direct";
+                if (checksumsUrl_.isValid()) {
+                    fetchChecksums(veyra::portable::DownloadRoute::GitHub);
+                } else {
+                    startInstallerDownload(veyra::portable::DownloadRoute::GitHub);
+                }
+                return;
+            }
             resetDownloadState(true);
             emit downloadChanged();
             emit notice(tr("更新包 SHA-256 校验失败，已自动丢弃，请重试"), true);
@@ -441,11 +468,47 @@ void UpdateChecker::finishInstallerDownload() {
         return;
     }
 
+    if (busyReasonProvider_) {
+        const QString reason = busyReasonProvider_();
+        if (!reason.isEmpty()) {
+            resetDownloadState(false);
+            emit downloadChanged();
+            emit notice(reason, true);
+            return;
+        }
+    }
+
     downloadPercent_ = 100;
     downloadStatus_ = tr("正在启动安装程序并重启…");
     emit downloadChanged();
 
     const QString installDir = QDir::toNativeSeparators(QCoreApplication::applicationDirPath());
+#ifdef _WIN32
+    const std::wstring installerPathW = QDir::toNativeSeparators(downloadFinalPath_).toStdWString();
+    const std::wstring paramsW = QStringLiteral("/SILENT /CLOSEAPPLICATIONS /DIR=\"%1\" /AUTOSTART=1")
+        .arg(installDir).toStdWString();
+    SHELLEXECUTEINFOW sei{};
+    sei.cbSize = sizeof(sei);
+    sei.fMask = SEE_MASK_NOCLOSEPROCESS;
+    sei.lpVerb = L"open";
+    sei.lpFile = installerPathW.c_str();
+    sei.lpParameters = paramsW.c_str();
+    sei.nShow = SW_SHOWNORMAL;
+    if (!ShellExecuteExW(&sei)) {
+        const DWORD err = GetLastError();
+        resetDownloadState(false);
+        emit downloadChanged();
+        if (err == ERROR_CANCELLED) {
+            emit notice(tr("已取消安装更新"), false);
+        } else {
+            emit notice(tr("无法启动安装程序，请手动前往发布页下载更新"), true);
+        }
+        return;
+    }
+    if (sei.hProcess) {
+        CloseHandle(sei.hProcess);
+    }
+#else
     const QStringList args{
         QStringLiteral("/SILENT"),
         QStringLiteral("/CLOSEAPPLICATIONS"),
@@ -458,6 +521,7 @@ void UpdateChecker::finishInstallerDownload() {
         emit notice(tr("无法启动安装程序，请手动前往发布页下载更新"), true);
         return;
     }
+#endif
 
     emit notice(tr("已启动自动更新，VeyraMod 将自动关闭并在升级完成后重新启动"), false);
     QTimer::singleShot(400, this, [] { QCoreApplication::quit(); });

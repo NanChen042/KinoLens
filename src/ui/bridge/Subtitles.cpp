@@ -270,6 +270,11 @@ QVariantMap QmlPlayerBridge::gameSubHudConfig() const {
     return layout.toVariantMap();
 }
 
+void QmlPlayerBridge::refreshGameSubHudConfig() {
+    impl_->gameSubHudSourceChecked = false;
+    emit gameSubChanged();
+}
+
 QVariantMap QmlPlayerBridge::videoOverlayLayout(double width,double height,double pixelRatio) const {
     const auto& s=impl_->snapshot;
     const auto projected=makeVideoOverlayLayout(impl_->engine.previewView(),float(width),float(height),

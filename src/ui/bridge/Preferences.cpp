@@ -147,6 +147,7 @@ QVariantList QmlPlayerBridge::readComponentList() const {
         item["detail"] = detail.join(QStringLiteral(" · "));
         item["loaded"] = object.value(QStringLiteral("loaded")).toBool(true);
         item["experimental"] = experimental;
+        item["fromManifest"] = true;
         if (!item["name"].toString().isEmpty()) out << item;
     }
     return out;
@@ -1169,13 +1170,28 @@ bool pathIsSameOrNested(const QString& a, const QString& b) {
     return na == nb || na.startsWith(nb + u'/') || nb.startsWith(na + u'/');
 }
 
-bool copyDirectoryContents(const QString& srcDir, const QString& dstDir, int& copiedFiles, int& failedFiles) {
+int countDirectoryFiles(const QString& srcDir, std::stop_token stop) {
+    if (srcDir.isEmpty() || !QFileInfo(srcDir).isDir()) return 0;
+    int count = 0;
+    QDirIterator it(srcDir, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        if (stop.stop_requested()) return count;
+        it.next();
+        if (!it.fileInfo().isSymLink()) ++count;
+    }
+    return count;
+}
+
+bool copyDirectoryContents(const QString& srcDir, const QString& dstDir,
+                           int& copiedFiles, int& failedFiles, int& processedFiles,
+                           std::stop_token stop,
+                           const std::function<void(int)>& onProgress) {
     const QDir src(srcDir);
     if (!src.exists()) return false;
     QDir().mkpath(dstDir);
-    int processed = 0;
     QDirIterator it(srcDir, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
     while (it.hasNext()) {
+        if (stop.stop_requested()) return false;
         it.next();
         const QFileInfo info = it.fileInfo();
         if (info.isSymLink()) continue;
@@ -1188,14 +1204,16 @@ bool copyDirectoryContents(const QString& srcDir, const QString& dstDir, int& co
         } else {
             ++failedFiles;
         }
-        if ((++processed % 40) == 0) {
-            QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
+        ++processedFiles;
+        if (onProgress && (processedFiles % 10) == 0) {
+            onProgress(processedFiles);
         }
     }
+    if (onProgress) onProgress(processedFiles);
     return true;
 }
 
-bool ensureGameSubPrepared(const QString& gameSubDir) {
+bool ensureGameSubPrepared(const QString& gameSubDir, std::stop_token stop) {
     const QDir dir(gameSubDir);
     const QString verFile = dir.filePath(QStringLiteral("update-version.json"));
     if (QFileInfo::exists(dir.filePath(QStringLiteral("app/gamesub/update_manager.py")))
@@ -1222,7 +1240,18 @@ bool ensureGameSubPrepared(const QString& gameSubDir) {
     proc.setWorkingDirectory(dir.absolutePath());
     proc.start(python, {QStringLiteral("-B"), QStringLiteral("-u"), QStringLiteral("-m"),
                         QStringLiteral("gamesub.prepare_resources"), dir.absolutePath()});
-    if (!proc.waitForFinished(180000)) {
+    if (!proc.waitForStarted(5000)) return false;
+    constexpr int maxWaitMs = 180000;
+    constexpr int sliceMs = 500;
+    for (int waited = 0; waited < maxWaitMs; waited += sliceMs) {
+        if (proc.waitForFinished(sliceMs)) break;
+        if (stop.stop_requested()) {
+            proc.kill();
+            proc.waitForFinished(2000);
+            return false;
+        }
+    }
+    if (proc.state() != QProcess::NotRunning) {
         proc.kill();
         proc.waitForFinished(2000);
         return false;
@@ -1232,7 +1261,16 @@ bool ensureGameSubPrepared(const QString& gameSubDir) {
 }
 } // namespace
 
+QVariantMap QmlPlayerBridge::officialImportState() const {
+    return impl_->officialImportState;
+}
+
 QVariantMap QmlPlayerBridge::importFromOfficialFolder() {
+    if (impl_->officialImporting.load()) {
+        emit notice(tr("正在导入官方目录，请稍候…"), false);
+        return QVariantMap{{QStringLiteral("ok"), false}, {QStringLiteral("busy"), true}};
+    }
+
     const QString picked = QFileDialog::getExistingDirectory(nullptr, tr("选择官方 Veyra 解压或安装目录"), QString());
     if (picked.isEmpty()) {
         return QVariantMap{{QStringLiteral("ok"), false}, {QStringLiteral("cancelled"), true}};
@@ -1277,65 +1315,162 @@ QVariantMap QmlPlayerBridge::importFromOfficialFolder() {
         return QVariantMap{{QStringLiteral("ok"), false}};
     }
 
-    int copiedFiles = 0;
-    int failedFiles = 0;
-    QStringList importedLabels;
-    const QDir dstRoot(appDir);
+    if (impl_->officialImportWorker.joinable()) {
+        impl_->officialImportWorker.join();
+    }
 
-    if (!runtimeSrc.isEmpty()) {
-        copyDirectoryContents(runtimeSrc, dstRoot.filePath(QStringLiteral("runtime")), copiedFiles, failedFiles);
-        if (!runtimeLocalSrc.isEmpty()) {
+    impl_->officialImporting.store(true);
+    impl_->officialImportState = QVariantMap{
+        {QStringLiteral("active"), true},
+        {QStringLiteral("percent"), 0},
+        {QStringLiteral("status"), tr("正在扫描官方目录…")}
+    };
+    emit officialImportChanged();
+
+    impl_->officialImportWorker = std::jthread([this, self = QPointer<QmlPlayerBridge>(this),
+                                              appDir, picked, runtimeSrc, runtimeLocalSrc, gameSubSrc](std::stop_token stop) {
+        const QDir localSrcDir(picked);
+        const QDir dstRoot(appDir);
+
+        int totalFiles = countDirectoryFiles(runtimeSrc, stop);
+        if (!runtimeSrc.isEmpty() && !runtimeLocalSrc.isEmpty()) {
             const QDir localSrc(runtimeLocalSrc);
             for (const QString& vendorDir : {QStringLiteral("amd"), QStringLiteral("intel")}) {
-                const QString vendorPath = localSrc.filePath(vendorDir);
-                if (QFileInfo(vendorPath).isDir()) {
-                    copyDirectoryContents(vendorPath, dstRoot.filePath(QStringLiteral("runtime_local/") + vendorDir),
-                                          copiedFiles, failedFiles);
+                totalFiles += countDirectoryFiles(localSrc.filePath(vendorDir), stop);
+            }
+        }
+        totalFiles += countDirectoryFiles(gameSubSrc, stop);
+        totalFiles = (std::max)(1, totalFiles);
+
+        auto publishProgress = [this, self, stop](int pct, const QString& status) {
+            if (stop.stop_requested()) return;
+            QMetaObject::invokeMethod(this, [self, pct, status] {
+                if (!self || !self->impl_->officialImporting.load()) return;
+                self->impl_->officialImportState = QVariantMap{
+                    {QStringLiteral("active"), true},
+                    {QStringLiteral("percent"), pct},
+                    {QStringLiteral("status"), status}
+                };
+                emit self->officialImportChanged();
+            }, Qt::QueuedConnection);
+        };
+
+        const int copyMaxPct = gameSubSrc.isEmpty() ? 98 : 85;
+        int copiedFiles = 0;
+        int failedFiles = 0;
+        int processedFiles = 0;
+        QStringList importedLabels;
+        int lastPublishedPct = -1;
+
+        auto progressFor = [&](const QString& phaseLabel) {
+            return [&](int done) {
+                const int pct = (std::min)(copyMaxPct, 5 + int((qint64(done) * (copyMaxPct - 5)) / totalFiles));
+                if (pct != lastPublishedPct) {
+                    lastPublishedPct = pct;
+                    publishProgress(pct, phaseLabel);
+                }
+            };
+        };
+
+        if (!runtimeSrc.isEmpty() && !stop.stop_requested()) {
+            const QString status = tr("正在导入显卡运行库 (runtime)…");
+            publishProgress(5, status);
+            auto onRuntimeProgress = progressFor(status);
+            copyDirectoryContents(runtimeSrc, dstRoot.filePath(QStringLiteral("runtime")),
+                                  copiedFiles, failedFiles, processedFiles, stop, onRuntimeProgress);
+            if (!runtimeLocalSrc.isEmpty() && !stop.stop_requested()) {
+                const QDir localSrc(runtimeLocalSrc);
+                for (const QString& vendorDir : {QStringLiteral("amd"), QStringLiteral("intel")}) {
+                    if (stop.stop_requested()) break;
+                    const QString vendorPath = localSrc.filePath(vendorDir);
+                    if (QFileInfo(vendorPath).isDir()) {
+                        copyDirectoryContents(vendorPath, dstRoot.filePath(QStringLiteral("runtime_local/") + vendorDir),
+                                              copiedFiles, failedFiles, processedFiles, stop, onRuntimeProgress);
+                    }
                 }
             }
-        }
-        for (const QString& relManifest : {QStringLiteral("app/release-runtime-manifest.json"),
-                                           QStringLiteral("release-runtime-manifest.json")}) {
-            const QString srcManifest = srcDir.filePath(relManifest);
-            if (QFileInfo::exists(srcManifest)) {
-                const QString dstManifest = dstRoot.filePath(QStringLiteral("release-runtime-manifest.json"));
-                if (QFileInfo::exists(dstManifest)) QFile::remove(dstManifest);
-                if (QFile::copy(srcManifest, dstManifest)) ++copiedFiles;
-                break;
+            if (!stop.stop_requested()) {
+                for (const QString& relManifest : {QStringLiteral("app/release-runtime-manifest.json"),
+                                                   QStringLiteral("release-runtime-manifest.json")}) {
+                    const QString srcManifest = localSrcDir.filePath(relManifest);
+                    if (QFileInfo::exists(srcManifest)) {
+                        const QString dstManifest = dstRoot.filePath(QStringLiteral("release-runtime-manifest.json"));
+                        if (QFileInfo::exists(dstManifest)) QFile::remove(dstManifest);
+                        if (QFile::copy(srcManifest, dstManifest)) ++copiedFiles;
+                        break;
+                    }
+                }
+                importedLabels << tr("显卡运行库 (runtime)");
             }
         }
-        importedLabels << tr("显卡运行库 (runtime)");
-    }
 
-    if (!gameSubSrc.isEmpty()) {
-        const QString gameSubDst = dstRoot.filePath(QStringLiteral("GameSub"));
-        copyDirectoryContents(gameSubSrc, gameSubDst, copiedFiles, failedFiles);
-        const bool prepared = ensureGameSubPrepared(gameSubDst);
-        veyra::log::info("ui-import", std::format("GameSub prepare_resources ok={}", prepared ? 1 : 0));
-        importedLabels << tr("离线字幕库 (GameSub)");
-    }
+        bool prepared = true;
+        const bool hasGameSub = !gameSubSrc.isEmpty();
+        if (hasGameSub && !stop.stop_requested()) {
+            const QString status = tr("正在导入离线字幕库 (GameSub)…");
+            lastPublishedPct = -1;
+            publishProgress((std::max)(5, 5 + int((qint64(processedFiles) * (copyMaxPct - 5)) / totalFiles)), status);
+            const QString gameSubDst = dstRoot.filePath(QStringLiteral("GameSub"));
+            copyDirectoryContents(gameSubSrc, gameSubDst, copiedFiles, failedFiles, processedFiles,
+                                  stop, progressFor(status));
+            if (!stop.stop_requested()) {
+                publishProgress(90, tr("正在准备离线字幕库资源…"));
+                prepared = ensureGameSubPrepared(gameSubDst, stop);
+                veyra::log::info("ui-import", std::format("GameSub prepare_resources ok={}", prepared ? 1 : 0));
+                importedLabels << tr("离线字幕库 (GameSub)");
+            }
+        }
 
-    refreshComponentList();
-    veyra::log::info("ui-import", std::format("importFromOfficialFolder copied={} failed={} items={}",
-                                              copiedFiles, failedFiles, importedLabels.join(",").toStdString()));
-    if (copiedFiles == 0) {
-        emit notice(tr("导入失败：无法写入安装目录，请检查目录权限或先关闭占用程序"), true);
-        return QVariantMap{{QStringLiteral("ok"), false}, {QStringLiteral("failedFiles"), failedFiles}};
-    }
-    const QString summary = importedLabels.join(tr("、"));
-    if (failedFiles > 0) {
-        emit notice(tr("已导入 %1（成功 %2 个文件，%3 个文件被占用跳过），建议重启软件生效")
-                        .arg(summary).arg(copiedFiles).arg(failedFiles), false);
-    } else {
-        emit notice(tr("已成功导入 %1（共 %2 个文件），重启软件后立即生效").arg(summary).arg(copiedFiles), false);
-    }
-    return QVariantMap{
-        {QStringLiteral("ok"), true},
-        {QStringLiteral("imported"), importedLabels},
-        {QStringLiteral("copiedFiles"), copiedFiles},
-        {QStringLiteral("failedFiles"), failedFiles},
-        {QStringLiteral("needsRestart"), true}
-    };
+        if (stop.stop_requested()) {
+            impl_->officialImporting.store(false);
+            return;
+        }
+
+        QMetaObject::invokeMethod(this, [self, copiedFiles, failedFiles, importedLabels, prepared, hasGameSub] {
+            if (!self) return;
+            self->impl_->officialImporting.store(false);
+            self->impl_->officialImportState = QVariantMap{
+                {QStringLiteral("active"), false},
+                {QStringLiteral("percent"), 100},
+                {QStringLiteral("status"), QString{}}
+            };
+            self->refreshComponentList();
+            self->refreshGameSubHudConfig();
+            emit self->officialImportChanged();
+
+            veyra::log::info("ui-import", std::format("importFromOfficialFolder copied={} failed={} items={}",
+                                                      copiedFiles, failedFiles, importedLabels.join(",").toStdString()));
+            if (copiedFiles == 0) {
+                emit self->notice(tr("导入失败：无法写入安装目录，请检查目录权限或先关闭占用程序"), true);
+                emit self->officialImportFinished(QVariantMap{
+                    {QStringLiteral("ok"), false},
+                    {QStringLiteral("failedFiles"), failedFiles},
+                    {QStringLiteral("needsRestart"), false}
+                });
+                return;
+            }
+            const QString summary = importedLabels.join(tr("、"));
+            if (failedFiles > 0) {
+                emit self->notice(tr("已导入 %1（成功 %2 个文件，%3 个文件被占用跳过），建议重启软件生效")
+                                      .arg(summary).arg(copiedFiles).arg(failedFiles), false);
+            } else if (hasGameSub && !prepared) {
+                emit self->notice(tr("已导入 %1（共 %2 个文件），部分离线字幕资源初始化未完成，可重启后再试")
+                                      .arg(summary).arg(copiedFiles), false);
+            } else {
+                emit self->notice(tr("已成功导入 %1（共 %2 个文件），重启软件后立即生效").arg(summary).arg(copiedFiles), false);
+            }
+            emit self->officialImportFinished(QVariantMap{
+                {QStringLiteral("ok"), true},
+                {QStringLiteral("imported"), importedLabels},
+                {QStringLiteral("copiedFiles"), copiedFiles},
+                {QStringLiteral("failedFiles"), failedFiles},
+                {QStringLiteral("prepared"), prepared},
+                {QStringLiteral("needsRestart"), true}
+            });
+        }, Qt::QueuedConnection);
+    });
+
+    return QVariantMap{{QStringLiteral("ok"), true}, {QStringLiteral("started"), true}};
 }
 
 QVariantMap QmlPlayerBridge::storageUsageSummary() const {

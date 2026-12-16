@@ -1536,7 +1536,8 @@ Window {
         property bool on: false
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: 14 + root.topChromeInset
+        anchors.topMargin: 14 + root.topChromeInset + (updateBanner.visible ? updateBanner.height + 8 : 0)
+        Behavior on anchors.topMargin { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
         // Over the picture: cut out of the video window.
         objectName: "videoCover"
         property real coverRadius: 9
@@ -1592,7 +1593,8 @@ Window {
         visible: warningText.length > 0 && warningText !== dismissedText && !root.fullscreen && dialogs.dialog === ""
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: 14 + root.topChromeInset
+        anchors.topMargin: 14 + root.topChromeInset + (updateBanner.visible ? updateBanner.height + 8 : 0)
+        Behavior on anchors.topMargin { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
         width: Math.min(640, root.videoAreaWidth - 48)
         height: warnRow.implicitHeight + 14
         radius: 10

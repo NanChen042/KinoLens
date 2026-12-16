@@ -518,6 +518,8 @@ struct QmlPlayerBridge::Impl {
     // notify with every engine snapshot, so each 60 Hz tick re-read the manifest and
     // rebuilt the page's 49 rows (audit 2026-10-15 B5).
     QVariantList componentList; bool componentListRead = false;
+    QVariantMap officialImportState;
+    std::atomic<bool> officialImporting{false};
     ModelAssets* anrInstaller = nullptr; // QObject child of the bridge.
     bool anrInstallCancelled = false;
     ModelAssets* rifeInstaller = nullptr; // QObject child of the bridge.
@@ -870,6 +872,7 @@ struct QmlPlayerBridge::Impl {
     int adaptivePreservation = 87, adaptiveZoom = 0;
     uint64_t aspectSession = 0;
     std::jthread gpuSampler;                 // joined before gpuUtil goes away
+    std::jthread officialImportWorker;       // joined before prefs/bridge go away
     std::filesystem::path prefsFile() const { return dataDir / L"qml-preferences.v1.json"; }
     // The file exists but was not read (locked by antivirus/OneDrive, or damaged):
     // saving the in-memory defaults would replace every saved setting with them.

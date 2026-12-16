@@ -7,6 +7,7 @@
 #include <QTimer>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <functional>
 #include <memory>
 #include "veyra/ui/PortableUpdate.h"
 
@@ -38,6 +39,7 @@ public:
     QString downloadStatus() const { return downloadStatus_; }
     PortableUpdate* portableUpdate() { return &portable_; }
     void setDownloadRoute(veyra::portable::DownloadRoute route);
+    void setBusyReasonProvider(std::function<QString()> provider);
     Q_INVOKABLE void startAutomaticCheck();
     Q_INVOKABLE void check(bool manual = true);
     Q_INVOKABLE void openRelease();
@@ -89,6 +91,7 @@ private:
     QFile downloadFile_;
     std::unique_ptr<QCryptographicHash> downloadHash_;
     qint64 downloadReceived_ = 0;
+    std::function<QString()> busyReasonProvider_;
 
     PortableUpdate portable_;
 };

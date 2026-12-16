@@ -139,6 +139,7 @@ class QmlPlayerBridge : public QObject {
     // The loaded runtime components, as the engine reports them. A hand-written
     // list here could drift from what the package actually contains.
     Q_PROPERTY(QVariantList componentList READ componentList NOTIFY componentListChanged)
+    Q_PROPERTY(QVariantMap officialImportState READ officialImportState NOTIFY officialImportChanged)
     Q_PROPERTY(QObject* updates READ updates CONSTANT)
     Q_PROPERTY(QObject* gameSubUpdates READ gameSubUpdates CONSTANT)
     // 设置 → 关于 → 性能诊断 (PerfDiagnostics.h).
@@ -235,7 +236,7 @@ class QmlPlayerBridge : public QObject {
     Q_PROPERTY(QVariantMap gameSubMusic READ gameSubMusic NOTIFY gameSubChanged)
     Q_PROPERTY(QVariantMap gameSubPolice READ gameSubPolice NOTIFY gameSubChanged)
     Q_PROPERTY(QUrl gameSubHudSource READ gameSubHudSource NOTIFY gameSubChanged)
-    Q_PROPERTY(QVariantMap gameSubHudConfig READ gameSubHudConfig CONSTANT)
+    Q_PROPERTY(QVariantMap gameSubHudConfig READ gameSubHudConfig NOTIFY gameSubChanged)
     Q_PROPERTY(int gameSubOffsetMs READ gameSubOffsetMs WRITE setGameSubOffsetMs NOTIFY preferencesChanged)
     Q_PROPERTY(int gameSubDisplayMode READ gameSubDisplayMode WRITE setGameSubDisplayMode NOTIFY preferencesChanged)
     Q_PROPERTY(int gameSubNpcMode READ gameSubNpcMode WRITE setGameSubNpcMode NOTIFY preferencesChanged)
@@ -886,6 +887,7 @@ public:
     QString remotePlayState() const;
     QVariantList componentList() const;
     QVariantList readComponentList() const;
+    QVariantMap officialImportState() const;
     QVariantList captureDevices() const;
     QString captureDeviceId() const;
     void setCaptureDeviceId(const QString& value);
@@ -1444,6 +1446,7 @@ public:
     QString gameSubDatabaseName() const;
     QString gameSubDirectory() const;
     Q_INVOKABLE bool openGameSubDirectory() const;
+    Q_INVOKABLE void refreshGameSubHudConfig();
     int gameSubOffsetMs() const;
     void setGameSubOffsetMs(int offsetMs);
     int gameSubDisplayMode() const;
@@ -1868,6 +1871,8 @@ signals:
     // Legacy structural snapshot signal (emitted alongside mediaStateChanged).
     void snapshotChanged();
     void componentListChanged();
+    void officialImportChanged();
+    void officialImportFinished(const QVariantMap& result);
     void anrDownloadChanged();
     void rifeDownloadChanged();
     void perfChanged();

@@ -178,6 +178,7 @@ VPage {
             Rectangle {
                 id: captureHeroCard
                 objectName: "home-source-capture"
+                readonly property bool pointerOverBtn: heroHover.hovered && captureHeroBtn.contains(captureHeroCard.mapToItem(captureHeroBtn, heroHover.point.position.x, heroHover.point.position.y))
                 Layout.fillWidth: true
                 implicitHeight: root.compact ? 66 : 80
                 radius: 12
@@ -188,7 +189,7 @@ VPage {
                     : Theme.stroke
                 Behavior on color { ColorAnimation { duration: Theme.d(160) } }
                 Behavior on border.color { ColorAnimation { duration: Theme.d(160) } }
-                scale: heroTap.pressed ? 0.99 : 1.0
+                scale: (heroTap.pressed && !captureHeroCard.pointerOverBtn) ? 0.99 : 1.0
                 Behavior on scale { NumberAnimation { duration: Theme.d(300); easing.bezierCurve: Theme.spring } }
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
@@ -244,6 +245,7 @@ VPage {
                     }
 
                     VButton {
+                        id: captureHeroBtn
                         primary: true
                         iconName: "playfill"
                         text: veyra.hasCaptureSession ? qsTr("配置采集卡") : qsTr("连接采集卡")
@@ -252,7 +254,14 @@ VPage {
                 }
 
                 HoverHandler { id: heroHover; cursorShape: Qt.PointingHandCursor }
-                TapHandler { id: heroTap; onTapped: veyra.openCaptureDialog() }
+                TapHandler {
+                    id: heroTap
+                    enabled: !captureHeroCard.pointerOverBtn
+                    onTapped: (eventPoint) => {
+                        if (!captureHeroBtn.contains(captureHeroCard.mapToItem(captureHeroBtn, eventPoint.position.x, eventPoint.position.y)))
+                            veyra.openCaptureDialog()
+                    }
+                }
             }
 
             // Secondary 3 compact horizontal cards: Local Video, Screen Capture, Network URL
@@ -387,31 +396,32 @@ VPage {
                                 required property var modelData
                                 readonly property bool active: Theme.accentName === modelData.id
                                 readonly property color dotColor: Theme.light ? modelData.lightHex : Theme.dusk ? modelData.duskHex : modelData.darkHex
+                                readonly property int devGen: (typeof veyra !== "undefined" && veyra) ? (veyra.uiDeviceGeneration || 0) : 0
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 18; height: 18
                                 Shape {
                                     anchors.fill: parent
                                     visible: homeSwatch.active
-                                    preferredRendererType: Shape.CurveRenderer
+                                    preferredRendererType: (typeof vySoftwareUi !== "undefined" && vySoftwareUi) ? Shape.GeometryRenderer : Shape.CurveRenderer
                                     opacity: 0.65
                                     ShapePath {
                                         fillColor: "transparent"
                                         strokeColor: homeSwatch.dotColor
                                         strokeWidth: 1.4
-                                        PathAngleArc { centerX: 9; centerY: 9; radiusX: 8; radiusY: 8; startAngle: 0; sweepAngle: 360 }
+                                        PathAngleArc { centerX: 9; centerY: 9; radiusX: 8; radiusY: 8; startAngle: homeSwatch.devGen % 2 ? 0.01 : 0; sweepAngle: 360 }
                                     }
                                 }
                                 Shape {
                                     anchors.centerIn: parent
                                     width: 12; height: 12
-                                    preferredRendererType: Shape.CurveRenderer
+                                    preferredRendererType: (typeof vySoftwareUi !== "undefined" && vySoftwareUi) ? Shape.GeometryRenderer : Shape.CurveRenderer
                                     scale: homeSwatch.active ? 1.05 : hsHover.hovered ? 1.15 : 1.0
                                     Behavior on scale { NumberAnimation { duration: Theme.d(200); easing.bezierCurve: Theme.spring } }
                                     ShapePath {
                                         fillColor: homeSwatch.dotColor
                                         strokeColor: "transparent"
                                         strokeWidth: 0
-                                        PathAngleArc { centerX: 6; centerY: 6; radiusX: 5.5; radiusY: 5.5; startAngle: 0; sweepAngle: 360 }
+                                        PathAngleArc { centerX: 6; centerY: 6; radiusX: 5.5; radiusY: 5.5; startAngle: homeSwatch.devGen % 2 ? 0.01 : 0; sweepAngle: 360 }
                                     }
                                 }
                                 HoverHandler { id: hsHover; cursorShape: Qt.PointingHandCursor }
@@ -438,6 +448,7 @@ VPage {
             implicitWidth: Math.min(launcherDeck.deckWidth, resumeRow.implicitWidth + 24)
             implicitHeight: 38
             radius: 99
+            clip: true
             color: resumeHover.hovered ? (Theme.light ? "#FFFFFF" : Theme.card3)
                  : (Theme.light ? Qt.rgba(1, 1, 1, 0.86) : Theme.card2)
             border.width: 1
@@ -457,7 +468,9 @@ VPage {
 
             RowLayout {
                 id: resumeRow
-                anchors.centerIn: parent
+                anchors.fill: parent
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
                 spacing: 8
                 VIcon {
                     name: resume.last.kind === "screen" ? "monitor" : resume.last.kind === "capture" ? "video" : "play"
@@ -482,7 +495,8 @@ VPage {
                 }
                 Text {
                     renderType: Theme.textRender
-                    Layout.maximumWidth: Math.max(80, launcherDeck.deckWidth - 200)
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
                     text: Theme.cleanDisplayLabel(resume.last.summary || "")
                     color: Theme.t2
                     font.family: Theme.fontUi
@@ -650,8 +664,9 @@ VPage {
     // [data-in] entrance order from pages-a.js (the source cards rise from their delegate, --d 2-5).
     VRise { target: mark; d: 0 }
     VRise { target: hello; d: 1 }
-    VRise { target: resume; d: 6 }
-    VRise { target: recent; d: 7 }
+    VRise { target: launcherDeck; d: 2 }
+    VRise { target: resume; d: 4 }
+    VRise { target: recentBlock; d: 5 }
 
     // Custom: clearing the home page's recent list. It only drops the history (the
     // files stay on disk), so the question says so, and the accept button repeats

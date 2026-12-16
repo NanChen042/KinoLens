@@ -42,14 +42,16 @@ Item {
     property string forcedTip: ""
     // The pill's top edge, read by the motion probe (G0.5).
     readonly property real barY: bar.y
+    readonly property int devGen: (typeof veyra !== "undefined" && veyra) ? (veyra.uiDeviceGeneration || 0) : 0
 
     // Analytical GPU curve-rendered pill: eliminates Qt Quick Rectangle's coarse
     // corner polygon tessellation and non-MSAA stair-stepping on high-contrast pills.
     component PillShape: Shape {
         id: pill
         property color fillColor: "transparent"
-        readonly property int devGen: (typeof veyra !== "undefined" && veyra) ? (veyra.uiDeviceGeneration || 0) : 0
-        preferredRendererType: Shape.CurveRenderer
+        readonly property int devGen: dockRoot.devGen
+        preferredRendererType: (typeof vySoftwareUi !== "undefined" && vySoftwareUi)
+            ? Shape.GeometryRenderer : Shape.CurveRenderer
         ShapePath {
             fillColor: pill.fillColor
             strokeColor: "transparent"
@@ -207,6 +209,7 @@ Item {
                         const w = Math.max(6, bar.width)
                         const h = Math.max(6, bar.height)
                         return pillPath(0.5, 0.5, w - 1, h - 1) + " " + pillPath(1.8, 1.8, w - 3.6, h - 3.6)
+                            + (dockRoot.devGen % 2 ? " " : "")
                     }
                 }
             }
@@ -242,8 +245,11 @@ Item {
 
             // .dock .logo: 38x30, returns to Home; active state uses clear Liquid Glass droplet.
             Item {
+                id: homeBtn
                 implicitWidth: 38
                 implicitHeight: 30
+                Accessible.role: Accessible.Button
+                Accessible.name: qsTr("首页")
                 scale: logoTap.pressed ? 0.9 : 1
                 Behavior on scale { NumberAnimation { duration: Theme.d(400); easing.bezierCurve: Theme.spring } }
                 Rectangle {
@@ -276,6 +282,35 @@ Item {
                     opacity: dockRoot.currentPage === "home" ? 1.0 : (logoHover.hovered ? 0.92 : 0.56)
                     Behavior on opacity { NumberAnimation { duration: Theme.d(180) } }
                 }
+                Rectangle {
+                    id: homeTip
+                    readonly property bool on: logoHover.hovered || dockRoot.forcedTip === "home"
+                    objectName: "videoCover"
+                    property real coverRadius: 7
+                    x: (homeBtn.width - width) / 2
+                    y: 38
+                    width: homeTipText.implicitWidth + 16 + 2
+                    height: homeTipText.implicitHeight + 8 + 2
+                    radius: 7
+                    color: Theme.popover
+                    border.width: 1
+                    border.color: Theme.light ? Theme.dockBorder : Theme.stroke2
+                    opacity: on ? 1 : 0
+                    visible: opacity > 0
+                    scale: on ? 1 : 0.85
+                    transformOrigin: Item.Top
+                    Behavior on opacity { NumberAnimation { duration: Theme.d(150) } }
+                    Behavior on scale { NumberAnimation { duration: Theme.d(300); easing.bezierCurve: Theme.spring } }
+                    Text {
+                        id: homeTipText
+                        renderType: Theme.textRender
+                        anchors.centerIn: parent
+                        text: qsTr("首页")
+                        color: Theme.t1
+                        font.family: Theme.fontUi
+                        font.pixelSize: 11
+                    }
+                }
                 HoverHandler { id: logoHover; cursorShape: Qt.PointingHandCursor }
                 TapHandler {
                     id: logoTap
@@ -301,7 +336,7 @@ Item {
                             if (dockRoot.items[i].id === dockRoot.currentPage) idx = i
                         return idx * 36
                     }
-                    visible: dockRoot.currentPage !== "home"
+                    visible: dockRoot.items.some(it => it.id === dockRoot.currentPage)
                     Behavior on x { NumberAnimation { duration: Theme.d(480); easing.bezierCurve: Theme.spring } }
 
                     // Subtle contact depth shadow
@@ -352,6 +387,7 @@ Item {
                                     }
                                     return pillPath(0.5, 0.5, indicator.width - 1, indicator.height - 1)
                                         + " " + pillPath(1.7, 1.7, indicator.width - 3.4, indicator.height - 3.4)
+                                        + (dockRoot.devGen % 2 ? " " : "")
                                 }
                             }
                         }
