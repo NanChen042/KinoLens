@@ -371,6 +371,10 @@ struct QmlPlayerBridge::Impl {
     double exportTrimEndSeconds = 0.0;
     std::wstring exportPresetName;
     std::wstring lastAppliedPresetName;
+    QString lastAppliedScenarioTitle;
+    engine::EffectChain lastAppliedScenarioChain;
+    engine::ContentRate lastAppliedScenarioContent = engine::ContentRate::Transport;
+    engine::HudProtectMode lastAppliedScenarioHud = engine::HudProtectMode::Off;
     // Enhancement hotkeys: a preset or multiplier the engine refused is stepped
     // past on the next press instead of being retried forever.
     std::wstring hotkeyFailedPreset, hotkeyFailedAnchor;

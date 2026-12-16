@@ -625,7 +625,7 @@ Rectangle {
                         Text { renderType: Theme.textRender;
                             id: presetLabel
                             Layout.maximumWidth: bar.compact ? 56 : 84
-                            text: veyra.currentPresetName.length > 0 ? veyra.currentPresetName : qsTr("预设")
+                            text: presetMenu.effectivePresetName.length > 0 ? presetMenu.effectivePresetName : qsTr("预设")
                             elide: Text.ElideRight
                             color: Theme.t1
                             font.family: Theme.fontUi
@@ -635,7 +635,7 @@ Rectangle {
                     }
                     HoverHandler { id: presetHover; cursorShape: Qt.PointingHandCursor }
                     ToolTip.visible: presetHover.hovered && !bar.menuOpen
-                    ToolTip.text: presetLabel.truncated ? veyra.currentPresetName : qsTr("切换画质预设")
+                    ToolTip.text: presetLabel.truncated ? presetMenu.effectivePresetName : qsTr("切换画质预设")
                     TapHandler { id: presetTap; gesturePolicy: TapHandler.WithinBounds; onTapped: presetMenu.openAt(presetPill, "up") }
                 }
 
@@ -698,17 +698,37 @@ Rectangle {
         id: presetMenu
         aboveLimit: bar.menuBottomLimit
         title: ""
-        readonly property var mk: p => ({ label: p.name, note: p.note, checked: p.name === veyra.currentPresetName,
+        property string fallbackScenarioName: ""
+        property bool applyingScenario: false
+        readonly property string effectivePresetName:
+            (veyra.currentPresetName.length > 0 && veyra.currentPresetName !== qsTr("自定义"))
+                ? veyra.currentPresetName
+                : (veyra.nodeMode === 0 && fallbackScenarioName.length > 0 ? fallbackScenarioName : veyra.currentPresetName)
+        Connections {
+            target: veyra
+            function onChainChanged() {
+                if (!presetMenu.applyingScenario) presetMenu.fallbackScenarioName = ""
+            }
+        }
+        readonly property var mk: p => ({ label: p.name, note: p.note, checked: p.name === presetMenu.effectivePresetName,
                                           tag: p.nodeMode ? qsTr("节点") : "", preset: p.index })
-        readonly property var scenarios: (veyra.scenarioPresets || []).map(s => ({ label: s.label, note: s.note, scenario: s.id }))
+        readonly property var scenarios: (veyra.scenarioPresets || []).map(s => ({ label: s.label, note: s.note, checked: s.label === presetMenu.effectivePresetName, scenario: s.id }))
         items: (scenarios.length > 0 ? [{ head: qsTr("推荐场景方案") }].concat(scenarios).concat([{ sep: true }]) : [])
             .concat([{ head: qsTr("列表预设") }]).concat(veyra.presets.filter(p => !p.nodeMode).map(mk))
             .concat([{ sep: true }, { head: qsTr("节点预设") }]).concat(veyra.presets.filter(p => p.nodeMode).map(mk))
             .concat([{ sep: true }, { label: qsTr("去专业模式管理预设…"), icon: "sliders", act: "pro" }])
         onPicked: (i, o) => {
-            if (o.act === "pro") bar.requestPage("pro")
-            else if (o.scenario) veyra.applyScenarioPreset(o.scenario)
-            else veyra.applyPresetIndex(o.preset)
+            if (o.act === "pro") {
+                bar.requestPage("pro")
+            } else if (o.scenario) {
+                presetMenu.applyingScenario = true
+                const ok = veyra.applyScenarioPreset(o.scenario)
+                presetMenu.fallbackScenarioName = ok ? o.label : ""
+                Qt.callLater(() => { presetMenu.applyingScenario = false })
+            } else {
+                presetMenu.fallbackScenarioName = ""
+                veyra.applyPresetIndex(o.preset)
+            }
         }
     }
 

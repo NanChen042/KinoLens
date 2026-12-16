@@ -705,6 +705,14 @@ QVariantList QmlPlayerBridge::presets() const {
 }
 
 QString QmlPlayerBridge::currentPresetName() const {
+    if (impl_->chain.mode == engine::ChainMode::List
+        && !impl_->lastAppliedScenarioTitle.isEmpty()
+        && wideOf(impl_->lastAppliedScenarioTitle) == impl_->lastAppliedPresetName
+        && engine::PresetLibrary::matchesChain(impl_->lastAppliedScenarioChain, impl_->chain)
+        && this->settings().content == impl_->lastAppliedScenarioContent
+        && this->settings().hudProtect == impl_->lastAppliedScenarioHud) {
+        return impl_->lastAppliedScenarioTitle;
+    }
     const auto& entries = impl_->facade.presets().entries();
     const auto match=[&](const engine::PresetEntry& entry){
         if(entry.kind!=impl_->chain.mode)return false;
@@ -1411,6 +1419,7 @@ bool QmlPlayerBridge::applyPresetIndex(int index) {
     impl_->selectedNr = selectedNr;
     impl_->selectedColour = selectedColour;
     impl_->lastAppliedPresetName=entry.name;
+    impl_->lastAppliedScenarioTitle.clear();
     bool prefsDirty = false;
     if (entry.flow && (entry.contents & engine::presetContentMask(engine::PresetContent::Flow))) {
         impl_->prefs[QStringLiteral("contentRate")] = int(this->settings().content);
@@ -1556,6 +1565,10 @@ bool QmlPlayerBridge::applyScenarioPreset(const QString& id) {
     impl_->selectedNr = -1;
     impl_->selectedColour = -1;
     impl_->lastAppliedPresetName = wideOf(title);
+    impl_->lastAppliedScenarioTitle = title;
+    impl_->lastAppliedScenarioChain = impl_->chain;
+    impl_->lastAppliedScenarioContent = this->settings().content;
+    impl_->lastAppliedScenarioHud = this->settings().hudProtect;
     impl_->prefs[QStringLiteral("contentRate")] = int(this->settings().content);
     if (clearSmooth) impl_->prefs[QStringLiteral("fgSmooth")] = false;
     impl_->prefs[QStringLiteral("hudProtect")] = int(this->settings().hudProtect);

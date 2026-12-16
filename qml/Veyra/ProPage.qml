@@ -733,7 +733,7 @@ VPage {
                 surface: true
                 iconName: "layers"
                 trailingIcon: "down"
-                text: qsTr("预设：") + veyra.currentPresetName
+                text: qsTr("预设：") + presetMenu.effectivePresetName
                 tip: text
                 maxTextWidth: head.compactActions ? 110 : 180
                 onClicked: presetMenu.openAt(this, "down")
@@ -3309,21 +3309,41 @@ VPage {
     // presets.js VY.presetMenu(app, anchor, 'list').
     VMenu {
         id: presetMenu
+        property string fallbackScenarioName: ""
+        property bool applyingScenario: false
+        readonly property string effectivePresetName:
+            (veyra.currentPresetName.length > 0 && veyra.currentPresetName !== qsTr("自定义"))
+                ? veyra.currentPresetName
+                : (veyra.nodeMode === 0 && fallbackScenarioName.length > 0 ? fallbackScenarioName : veyra.currentPresetName)
+        Connections {
+            target: veyra
+            function onChainChanged() {
+                if (!presetMenu.applyingScenario) presetMenu.fallbackScenarioName = ""
+            }
+        }
         readonly property var scenarios: veyra.nodeMode === 0
-            ? (veyra.scenarioPresets || []).map(s => ({ label: s.label, note: s.note, scenario: s.id }))
+            ? (veyra.scenarioPresets || []).map(s => ({ label: s.label, note: s.note, checked: s.label === presetMenu.effectivePresetName, scenario: s.id }))
             : []
         title: scenarios.length > 0 ? "" : (veyra.nodeMode === 1 ? qsTr("节点预设") : qsTr("预设"))
         items: (scenarios.length > 0 ? [{ head: qsTr("推荐场景方案 · 按显卡自动适配") }].concat(scenarios).concat([{ sep: true }, { head: qsTr("已保存与内置预设") }]) : [])
             .concat(veyra.presets.filter(p => p.nodeMode === (veyra.nodeMode === 1))
-                .map(p => ({ label: p.name, note: p.note, checked: p.name === veyra.currentPresetName,
+                .map(p => ({ label: p.name, note: p.note, checked: p.name === presetMenu.effectivePresetName,
                              tag: p.builtin ? qsTr("内置") : "", preset: p.index })))
             .concat([{ sep: true },
                      { label: qsTr("把当前设置另存为预设…"), icon: "plus", act: "save" },
                      { label: qsTr("管理预设…"), note: qsTr("重命名 · 复制 · 删除"), icon: "settings", act: "manage" }])
         onPicked: (i, o) => {
-            if (o.act) root.requestDialog(o.act)
-            else if (o.scenario) veyra.applyScenarioPreset(o.scenario)
-            else veyra.applyPresetIndex(o.preset)
+            if (o.act) {
+                root.requestDialog(o.act)
+            } else if (o.scenario) {
+                presetMenu.applyingScenario = true
+                const ok = veyra.applyScenarioPreset(o.scenario)
+                presetMenu.fallbackScenarioName = ok ? o.label : ""
+                Qt.callLater(() => { presetMenu.applyingScenario = false })
+            } else {
+                presetMenu.fallbackScenarioName = ""
+                veyra.applyPresetIndex(o.preset)
+            }
         }
     }
 
