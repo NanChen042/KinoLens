@@ -285,13 +285,6 @@ VPage {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                     }
-                    Loader {
-                        Layout.fillWidth: true
-                        active: !!root.fullscreenBackground && root.section === "look"
-                        sourceComponent: Component {
-                            PortraitBackgroundSettings { controller: root.fullscreenBackground }
-                        }
-                    }
                     VGroup {
                         // 经典 (default), 浅色 (light paper), or 日落 (dusk twilight).
                         VRow {
@@ -462,6 +455,13 @@ VPage {
                                 current: String(veyra.preferences.sliderKeyStep !== undefined ? veyra.preferences.sliderKeyStep : 0.1)
                                 onPicked: id => veyra.setPreference("sliderKeyStep", Number(id))
                             }
+                        }
+                    }
+                    Loader {
+                        Layout.fillWidth: true
+                        active: !!root.fullscreenBackground && root.section === "look"
+                        sourceComponent: Component {
+                            PortraitBackgroundSettings { controller: root.fullscreenBackground }
                         }
                     }
                 }

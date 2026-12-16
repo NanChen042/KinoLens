@@ -159,7 +159,7 @@ Popup {
     // Takes focus so Esc closes it (CloseOnEscape needs the popup focused).
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-    implicitHeight: Math.min(420, Math.max(1, (parent ? parent.height : 640) - 16), col.implicitHeight + 10)
+    implicitHeight: Math.min(540, Math.max(1, (parent ? parent.height : 640) - 96), col.implicitHeight + 10)
     background: null
 
     enter: Transition {
@@ -432,6 +432,23 @@ Popup {
                             }
                         }
                     }
+                }
+            }
+        }
+        Rectangle {
+            visible: menuFlick.contentHeight > menuFlick.height + 2 && !menuFlick.atYEnd
+            enabled: false
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: 1
+            height: 22
+            radius: 10
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "transparent" }
+                GradientStop {
+                    position: 1.0
+                    color: Theme.light ? "#FFFFFF" : Theme.dusk ? "#1E1C33" : "#1B1B21"
                 }
             }
         }

@@ -20,7 +20,8 @@ VGroup {
 
     VRow {
         label: panel.words.title
-        hint: panel.controller.mode === "slideshow" ? panel.words.interval : ""
+        hint: qsTr("仅 21:9 / 32:9 等超宽带鱼屏播放画面左右留黑边时生效")
+            + (panel.controller.mode === "slideshow" ? " · " + panel.words.interval : "")
         hintBelow: true
         VSeg {
             objectName: "set-side-background-mode"
@@ -44,9 +45,11 @@ VGroup {
                     readonly property bool isLeft: index === 0
                     spacing: 3
                     Rectangle {
-                        width: 42
-                        height: 144
-                        color: "black"
+                        width: 34
+                        height: 92
+                        radius: 6
+                        clip: true
+                        color: Theme.light ? "#18181B" : "black"
                         Image {
                             id: sample
                             anchors.fill: parent
@@ -64,12 +67,15 @@ VGroup {
                             visible: panel.selectable && (sample.source.toString() === "" || sample.status === Image.Error)
                             text: sample.status === Image.Error ? "!" : "+"
                             color: Theme.t2
-                            font.pixelSize: 20
+                            font.pixelSize: 16
                         }
                         Rectangle {
                             anchors.fill: parent
+                            radius: 6
                             color: "transparent"
+                            border.width: 1
                             border.color: hover.hovered && panel.selectable ? Theme.accent : Theme.stroke2
+                            Behavior on border.color { ColorAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
                         }
                         HoverHandler { id: hover; cursorShape: panel.selectable ? Qt.PointingHandCursor : Qt.ArrowCursor }
                         TapHandler { enabled: panel.selectable; onTapped: panel.chooseSide(side.isLeft) }
@@ -89,6 +95,7 @@ VGroup {
         }
     }
     VRow {
+        visible: panel.controller.mode !== "black"
         label: panel.words.brightness
         value: Math.round(panel.controller.brightness) + "%"
         VSlider {
