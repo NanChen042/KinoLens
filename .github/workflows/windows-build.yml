@@ -427,26 +427,46 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = $env:RELEASE_TAG
+          $readme = Get-Content -Raw -Encoding utf8 "README.md"
+          $changelog = "- 详见仓库 [README.md](https://github.com/NanChen042/VeyraMod#核心特性与最新更新)。"
+          if ($readme -match '(?ms)^### 最新更新[^\r\n]*\r?\n(.*?)(?=\r?\n<details>|\r?\n## |\z)') {
+            $extracted = $Matches[1].Trim()
+            if ($extracted) { $changelog = $extracted }
+          }
           $notes = @'
           ## VeyraMod __TAG__
 
-          基于 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo) (v2.2.5) 与 [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus) 修改整合的 **GNU GPL v3.0** 自定义衍生版。
+          Windows 实时 GPU 视频画质增强 · AI 补帧 · 离线游戏字幕 HUD
 
-          ### 下载说明（新老用户均推荐第 1 个）
-          - **一键安装 / 覆盖升级（主推）**：下载 `VeyraMod-__TAG__-win64-Setup.exe`（约 85 MB），全中文安装向导，有 D 盘默认装到 `D:\Game\VeyraMod`；**老用户升级也直接双击覆盖安装即可**，自动保留 `runtime/`、`GameSub/` 与全部个人配置，无需手动折腾 `.zip`。
-          - **绿色免安装 / 增量补丁（可选）**：便携用户可按需下载 `portable.zip`（约 110 MB）或覆盖补丁 `update-patch.zip`（约 40 MB）。
+          > [!TIP]
+          > **新装与覆盖升级均推荐下载 `VeyraMod-__TAG__-win64-Setup.exe`（约 85 MB）** — 全中文向导，默认安装至 `D:\Game\VeyraMod`；老用户直接双击覆盖升级，**自动保留已导入的 `runtime/`、`GameSub/` 与全部个人配置**。
 
-          ### 首次按需补充显卡运行库与完整四库字幕（仅需一次，升级永久保留）
-          开源 CI 构建不含闭源显卡运行库（`runtime/`）与 3 GB 完整四库语音包（`GameSub/`）；安装完成后打开软件 **设置 → 组件与许可 → 选择官方目录导入…** 即可一键自动识别导入（无需手动翻找 `app\runtime\`）：
-          - **N 卡显卡运行库（标准版 764 MiB）**：[Veyra-2.2.5-NVIDIA-win64-portable.zip](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable.zip)（运行库在解压后的 `app\runtime\` 内）
-          - **A 卡显卡运行库（标准版 942 MiB）**：[Veyra-2.2.5-AMD-win64-portable.zip](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable.zip)（运行库在解压后的 `app\runtime\` 内）
-          - **N 卡一步到位（运行库 + 完整四库电台/歌词/NPC/警频，共 2.94 GiB，下齐两卷解压 `.001`）**：[分卷 1 (.zip.001)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.001) · [分卷 2 (.zip.002)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.002)
-          - **单独获取完整四库离线字幕包**：[Veyra-LocalizationPlus localizationplus-db-2026.12.7](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/localizationplus-db-2026.12.7)
+          ### 本版更新内容
+          __CHANGELOG__
+
+          ### 下载包说明
+          | 文件名 | 约大小 | 说明 |
+          | --- | --- | --- |
+          | **`VeyraMod-__TAG__-win64-Setup.exe`**（**主推**） | ~85 MB | 一键安装 / 覆盖升级（自动保留运行库、四库字幕与个人设置） |
+          | **`VeyraMod-__TAG__-win64-update-patch.zip`** | ~40 MB | 增量覆盖补丁（仅含主程序、QML 与着色器） |
+          | **`VeyraMod-__TAG__-win64-portable.zip`** | ~110 MB | 免安装绿色便携包（解压即可运行） |
+
+          ### 首次按需补充显卡 AI 运行库与四库字幕（仅需一次，升级永久保留）
+          开源 CI 构建不含闭源显卡运行库（`runtime/`）与 ~3 GB 四库离线字幕库（`GameSub/`），按需求三选一即可：
+          - **情况 1 · 基础播放与调色**：仅下载安装 `Setup.exe`，无需额外文件。
+          - **情况 2 · 开启满血 AI 补帧与画质（无需四库字幕）**：下载对应显卡标准运行库，解压后在软件 **设置 → 组件与许可 → 选择目录导入…** 一键导入：
+            - NVIDIA（764 MiB）：[Veyra-2.2.5-NVIDIA-win64-portable.zip](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable.zip)
+            - AMD（942 MiB）：[Veyra-2.2.5-AMD-win64-portable.zip](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable.zip)
+          - **情况 3 · 全都要（满血 AI 补帧画质 + GTA 6 电台/歌词/路人/警频完整四库）**：无需再下上面的标准包，下齐对应显卡双分卷后用 7-Zip/Bandizip 解压 `.zip.001` 一键导入：
+            - NVIDIA 完整四库包（2.94 GiB）：[分卷 1 (.zip.001)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.001) · [分卷 2 (.zip.002)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.002)
+            - AMD 完整四库包（3.12 GiB）：[分卷 1 (.zip.001)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.001) · [分卷 2 (.zip.002)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.002)
+            - *（可选：补充 209 条军方语音的 2.2.5.2 增量包或单独四库包见 [`Veyra-LocalizationPlus v2.2.5.2`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/v2.2.5.2)）*
+          - **采集卡四库字幕权限提示**：若画面正常但提示「当前片源没有可匹配的 PCM 音频」，请开启 Windows **设置 → 隐私和安全性 → 麦克风 → 允许桌面应用访问你的麦克风** 后重启软件。
 
           ### 校验与开源许可
           - 文件哈希见附件 `SHA256SUMS.txt`，支持 `gh attestation verify` 校验构建溯源。
-          - 图标采用官方 Phosphor Icons v2.1.1 (MIT)，详见 `NOTICE.md` 与 `THIRD_PARTY_NOTICES.md`。
-          '@.Replace('__TAG__', $tag)
+          - 本项目为基于 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo) 与 [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus) 修改整合的独立 **GNU GPL v3.0** 衍生版（无官方隶属关系，不提供担保）；图标另含 Phosphor Icons v2.1.1 (MIT)，详见仓库 `LICENSE`、`NOTICE.md` 与 `THIRD_PARTY_NOTICES.md`。
+          '@.Replace('__TAG__', $tag).Replace('__CHANGELOG__', $changelog)
           $notesFile = "C:\out\RELEASE_NOTES.md"
           $notes | Set-Content -Encoding utf8 $notesFile
           $files = @(Get-ChildItem C:\out\* -Include *.exe,*.zip | ForEach-Object FullName) + @("C:\out\SHA256SUMS.txt")
