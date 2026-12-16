@@ -631,7 +631,7 @@ Item {
                         font.family:root.hasHan(text)
                             ? (chineseMedium.status === FontLoader.Ready ? chineseMedium.name : root.uiFont)
                             : (englishMedium.status === FontLoader.Ready ? "Roboto Condensed" : root.englishFont)
-                        font.pixelSize:root.mainFontPx*.80; font.weight:Font.DemiBold
+                        font.pixelSize:Math.round(root.mainFontPx*.80); font.weight:Font.DemiBold
                         color:"#F8FAFC"; opacity:.92; style:Text.Raised; styleColor:"#C0000000"
                         horizontalAlignment:root.position === "left" ? Text.AlignLeft : Text.AlignRight
                         wrapMode:Text.Wrap; maximumLineCount:2; elide:Text.ElideRight
@@ -639,7 +639,7 @@ Item {
                 }
                 Text {
                     objectName:"songArtist"; width:parent.width; text:root.hasTrack ? String(root.music.artist || "").trim() : ""
-                    textFormat:Text.PlainText; font.family:root.lyricFont(text); font.pixelSize:root.mainFontPx*.60; font.weight:Font.Normal
+                    textFormat:Text.PlainText; font.family:root.lyricFont(text); font.pixelSize:Math.round(root.mainFontPx*.60); font.weight:Font.Normal
                     color:"#CBD5E1"; opacity:.74; style:Text.Raised; styleColor:"#B0000000"
                     horizontalAlignment:root.position === "left" ? Text.AlignLeft : Text.AlignRight
                     wrapMode:Text.Wrap; maximumLineCount:2; elide:Text.ElideRight

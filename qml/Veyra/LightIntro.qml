@@ -8,7 +8,7 @@ import QtQuick
 
 Item {
     id: intro
-    property rect logoTarget: Qt.rect(width / 2 - 64, height * 0.22, 128, 85)
+    property rect logoTarget: Qt.rect(width / 2 - 42, height * 0.22, 84, 84)
     property rect titleTarget: Qt.rect(width / 2 - 100, height * 0.36, 200, 34)
     property string skipText: ""
     property real ms: 0
@@ -95,7 +95,7 @@ Item {
 
     // --- hero geometry -> seamless handoff to HomePage -----------------------
     readonly property real heroLogoW: Math.round(Math.min(180, Math.max(134, width * 0.142)))
-    readonly property real heroLogoH: Math.round(heroLogoW * 240 / 360)
+    readonly property real heroLogoH: heroLogoW
     readonly property real currentScale: mix(mix(0.84, 1.0, logoEnter), 1.0, glide)
     readonly property real logoW: mix(heroLogoW * currentScale, logoTarget.width, glide)
     readonly property real logoH: mix(heroLogoH * currentScale, logoTarget.height, glide)
@@ -196,7 +196,7 @@ Item {
         visible: opacity > 0.01
     }
 
-    // Deep slate-graphite pixel gamepad gliding seamlessly onto HomePage logoImg
+    // Titanium cinema lens icon gliding seamlessly onto HomePage logoImg
     Image {
         x: intro.logoX
         y: intro.logoY
@@ -209,11 +209,11 @@ Item {
         visible: opacity > 0.01
     }
 
-    // "Veyra NR Video" deep-ink wordmark gliding straight into HomePage's title
+    // "VeyraMod" deep-ink wordmark gliding straight into HomePage's title
     Text {
         x: intro.titleX + (intro.titleTarget.width - width) / 2
         y: intro.titleY
-        text: "Veyra NR Video"
+        text: "VeyraMod"
         color: "#14171F"
         font.family: Theme.fontUi
         font.pixelSize: Theme.fsH1

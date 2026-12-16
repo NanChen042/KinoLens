@@ -27,7 +27,7 @@ VPage {
     // Main.qml keeps the home logo / wordmark hidden while the startup intro flies a
     // copy of it in, and aims that copy at these items.
     property bool introHold: false
-    readonly property Item wordmarkItem: wordmark
+    readonly property Item wordmarkItem: logoImg
     readonly property Item classicLogoItem: logoImg
     readonly property Item classicTitleItem: classicTitle
 
@@ -63,7 +63,7 @@ VPage {
         // keep the layout the same as a plain 128px image.
         Item {
             id: mark
-            visible: !Theme.dusk
+            visible: true
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: root.compact ? 6 : 16
             Layout.bottomMargin: root.compact ? 2 : 6
@@ -107,49 +107,6 @@ VPage {
             }
         }
 
-        // 日落: the user's wordmark (tools/qt_probe/make-wordmark-dusk.py) in place of the gamepad
-        // and the title, a baked glow breathing behind it (the software scene graph draws no
-        // MultiEffect). 0.24 of the page height, 130..210 px, so short windows keep the cards.
-        Item {
-            id: duskMark
-            visible: Theme.dusk
-            Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: root.compact ? 4 : 8
-            implicitWidth: wordmark.width
-            implicitHeight: wordmark.height
-            property real breath: 0
-            // Only while it shows on GPU UI; keep software UI idle at 0 presents/s.
-            SequentialAnimation on breath {
-                running: !Theme.reduced && duskMark.visible && !root.introHold && !(typeof vySoftwareUi !== "undefined" && vySoftwareUi)
-                loops: Animation.Infinite
-                NumberAnimation { to: 1; duration: Theme.d(2250); easing.type: Easing.InOutSine }
-                NumberAnimation { to: 0; duration: Theme.d(2250); easing.type: Easing.InOutSine }
-            }
-            Image {
-                // wordmark-dusk-glow.png is the wordmark's box grown by 186/1164 of its width.
-                readonly property real pad: wordmark.width * 186 / 1164
-                x: -pad
-                y: -pad
-                width: wordmark.width + 2 * pad
-                height: wordmark.height + 2 * pad
-                source: "wordmark-dusk-glow.png"
-                opacity: root.introHold ? 0 : 0.16 + 0.14 * duskMark.breath
-            }
-            Image {
-                id: wordmark
-                objectName: "home-wordmark"
-                height: Math.round(root.compact ? Math.min(88, root.height * 0.15)
-                                               : Math.max(124, Math.min(186, root.height * 0.25)))
-                width: Math.round(height * 1164 / 969)
-                source: "wordmark-dusk.png"
-                sourceSize: Qt.size(Math.ceil(width * Math.max(2, Screen.devicePixelRatio || 1)),
-                                    Math.ceil(height * Math.max(2, Screen.devicePixelRatio || 1)))
-                smooth: true
-                mipmap: true
-                opacity: root.introHold ? 0 : 1
-            }
-        }
-
         // .hello: .h1 plus a muted line. The line asks for a coffee; the whole of it
         // opens the sponsor section of 设置.
         ColumnLayout {
@@ -160,7 +117,7 @@ VPage {
                 id: classicTitle
                 objectName: "home-title"
                 Layout.alignment: Qt.AlignHCenter
-                visible: !Theme.dusk
+                visible: true
                 opacity: root.introHold ? 0 : 1
                 text: "VeyraMod"
                 color: Theme.t1

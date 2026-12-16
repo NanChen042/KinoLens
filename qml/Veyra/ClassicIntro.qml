@@ -9,7 +9,7 @@ import QtQuick
 Item {
     id: intro
     // HomePage's real logo and title rects in this item's coordinates; refreshed on `frame`.
-    property rect logoTarget: Qt.rect(width / 2 - 64, height * 0.22, 128, 85)
+    property rect logoTarget: Qt.rect(width / 2 - 42, height * 0.22, 84, 84)
     property rect titleTarget: Qt.rect(width / 2 - 100, height * 0.36, 200, 34)
     property string skipText: ""
     property real ms: 0
@@ -107,7 +107,7 @@ Item {
 
     // --- hero geometry -> seamless handoff to HomePage -----------------------
     readonly property real heroLogoW: Math.round(Math.min(184, Math.max(136, width * 0.145)))
-    readonly property real heroLogoH: Math.round(heroLogoW * 240 / 360)
+    readonly property real heroLogoH: heroLogoW
     readonly property real heroLogoX: (width - heroLogoW) / 2
     readonly property real heroLogoY: height * 0.44 - heroLogoH / 2
 
@@ -246,23 +246,7 @@ Item {
         visible: opacity > 0.01
     }
 
-    // Architectural wireframe lock-in before the solid gamepad slams down
-    Image {
-        readonly property real p: intro.outCubic(intro.at(160, 460))
-        readonly property real fadeOutOutline: 1 - intro.at(intro.landAt - 40, intro.landAt + 60)
-        readonly property real k: intro.mix(1.26, 1.0, p)
-        width: intro.heroLogoW * k
-        height: intro.heroLogoH * k
-        x: (intro.width - width) / 2
-        y: intro.height * 0.44 - height / 2
-        source: "intro-classic-outline.png"
-        sourceSize: Qt.size(Math.round(intro.heroLogoW * 1.3), Math.round(intro.heroLogoH * 1.3))
-        asynchronous: true
-        opacity: p * 0.75 * fadeOutOutline
-        visible: opacity > 0.01
-    }
-
-    // Solid classic pixel gamepad (glides pixel-for-pixel onto HomePage logoImg)
+    // Solid titanium cinema lens icon (glides pixel-for-pixel onto HomePage logoImg)
     Image {
         x: intro.logoX
         y: intro.logoY
@@ -275,11 +259,11 @@ Item {
         visible: opacity > 0.01
     }
 
-    // "Veyra NR Video" wordmark gliding straight into HomePage's title
+    // "VeyraMod" wordmark gliding straight into HomePage's title
     Text {
         x: intro.titleX + (intro.titleTarget.width - width) / 2
         y: intro.titleY
-        text: "Veyra NR Video"
+        text: "VeyraMod"
         color: "#F3F3F5"
         font.family: Theme.fontUi
         font.pixelSize: Theme.fsH1

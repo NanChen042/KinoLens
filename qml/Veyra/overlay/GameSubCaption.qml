@@ -144,7 +144,7 @@ Item {
                 text: root.secondary
                 textFormat: Text.PlainText
                 color: "#E5E5E5"
-                font.family: root.uiFont; font.pixelSize: root.fontPx*.80
+                font.family: root.uiFont; font.pixelSize: Math.round(root.fontPx*.80)
                 font.weight: Font.Normal
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap; maximumLineCount: 1; elide: Text.ElideRight
