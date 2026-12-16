@@ -512,7 +512,7 @@ VPage {
                     text: qsTr("继续上次")
                     color: Theme.t1
                     font.family: Theme.fontUi
-                    font.pixelSize: 12.5
+                    font.pixelSize: 13
                     font.weight: Font.DemiBold
                     font.variableAxes: Theme.axesDemiBold
                 }
@@ -521,7 +521,7 @@ VPage {
                     text: "·"
                     color: Theme.t3
                     font.family: Theme.fontUi
-                    font.pixelSize: 12.5
+                    font.pixelSize: 13
                 }
                 Text {
                     renderType: Theme.textRender
@@ -529,7 +529,7 @@ VPage {
                     text: Theme.cleanDisplayLabel(resume.last.summary || "")
                     color: Theme.t2
                     font.family: Theme.fontUi
-                    font.pixelSize: 12.5
+                    font.pixelSize: 12
                     elide: Text.ElideRight
                 }
                 Rectangle {
@@ -554,7 +554,7 @@ VPage {
                             text: qsTr("恢复")
                             color: resumeHover.hovered ? "#FFFFFF" : Theme.accent
                             font.family: Theme.fontUi
-                            font.pixelSize: 11.5
+                            font.pixelSize: 12
                             font.weight: Font.DemiBold
                             font.variableAxes: Theme.axesDemiBold
                         }
