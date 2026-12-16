@@ -2276,10 +2276,10 @@ VPage {
                         Layout.fillWidth: true
                         spacing: 16
                         Image {
-                            Layout.preferredWidth: 72
-                            Layout.preferredHeight: 52
+                            Layout.preferredWidth: 64
+                            Layout.preferredHeight: 64
                             source: Theme.logoImage
-                            sourceSize.width: Math.ceil(72 * Math.max(2, Screen.devicePixelRatio || 1))
+                            sourceSize.width: Math.ceil(64 * Math.max(2, Screen.devicePixelRatio || 1))
                             fillMode: Image.PreserveAspectFit
                             smooth: true
                             mipmap: true

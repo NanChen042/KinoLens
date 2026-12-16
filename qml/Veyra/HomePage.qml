@@ -81,8 +81,8 @@ VPage {
                 id: logoImg
                 objectName: "home-logo"
                 anchors.centerIn: parent
-                width: root.compact ? 48 : 96
-                height: width * 0.68
+                width: root.compact ? 48 : 84
+                height: width
                 source: Theme.logoImage
                 sourceSize.width: Math.ceil(width * Math.max(2, Screen.devicePixelRatio || 1))
                 fillMode: Image.PreserveAspectFit
