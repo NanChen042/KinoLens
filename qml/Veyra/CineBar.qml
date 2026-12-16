@@ -697,13 +697,13 @@ Rectangle {
     VMenu {
         id: presetMenu
         aboveLimit: bar.menuBottomLimit
-        title: qsTr("预设")
+        title: ""
         readonly property var mk: p => ({ label: p.name, note: p.note, checked: p.name === veyra.currentPresetName,
                                           tag: p.nodeMode ? qsTr("节点") : "", preset: p.index })
-        readonly property var scenarios: (veyra.scenarioPresets || []).map(s => ({ label: s.label, note: s.note, tag: qsTr("方案"), scenario: s.id }))
-        items: (scenarios.length > 0 ? [{ head: qsTr("推荐场景方案") }].concat(scenarios) : [])
+        readonly property var scenarios: (veyra.scenarioPresets || []).map(s => ({ label: s.label, note: s.note, scenario: s.id }))
+        items: (scenarios.length > 0 ? [{ head: qsTr("推荐场景方案") }].concat(scenarios).concat([{ sep: true }]) : [])
             .concat([{ head: qsTr("列表预设") }]).concat(veyra.presets.filter(p => !p.nodeMode).map(mk))
-            .concat([{ head: qsTr("节点预设") }]).concat(veyra.presets.filter(p => p.nodeMode).map(mk))
+            .concat([{ sep: true }, { head: qsTr("节点预设") }]).concat(veyra.presets.filter(p => p.nodeMode).map(mk))
             .concat([{ sep: true }, { label: qsTr("去专业模式管理预设…"), icon: "sliders", act: "pro" }])
         onPicked: (i, o) => {
             if (o.act === "pro") bar.requestPage("pro")

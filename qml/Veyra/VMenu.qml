@@ -24,18 +24,21 @@ Popup {
     // cinema bar uses this to keep a popover clear of the 92px playback pill.
     property real aboveLimit: -1
     readonly property bool hasChecks: items.some(o => o && o.checked === true)
+    readonly property bool hasNotes: items.some(o => o && !!o.note)
     readonly property real menuAvailableWidth: Math.max(1, (parent ? parent.width : 640) - 16)
     readonly property real measuredWidth: {
         let widest = (title.length > 0 ? titleMetrics.advanceWidth(title) + 32 : 0)
         for (const o of items) {
             const extra = (hasChecks ? 42 : 24) + (o.icon ? 24 : 0) + (o.tag ? labelMetrics.advanceWidth(o.tag) + 26 : 0)
             widest = Math.max(widest, labelMetrics.advanceWidth(o.label || o.head || "") + extra)
+            if (o.note) widest = Math.max(widest, Math.min(330, noteMetrics.advanceWidth(o.note) * 0.62 + 40))
         }
         return widest
     }
-    width: Math.min(menuAvailableWidth, Math.max(148, anchorItem ? anchorItem.width : 0, Math.min(360, measuredWidth)))
+    width: Math.min(menuAvailableWidth, Math.max(hasNotes ? 280 : 148, anchorItem ? anchorItem.width : 0, Math.min(350, measuredWidth)))
     FontMetrics { id: labelMetrics; font.family: Theme.fontUi; font.pixelSize: Theme.fsBody; font.weight: Font.Medium }
     FontMetrics { id: titleMetrics; font.family: Theme.fontUi; font.pixelSize: 11; font.weight: Font.Medium }
+    FontMetrics { id: noteMetrics; font.family: Theme.fontUi; font.pixelSize: 11 }
     signal picked(int index, var item)
 
     // The design's local copy of the checked flags, so the tick moves on click
@@ -160,18 +163,10 @@ Popup {
     background: null
 
     enter: Transition {
-        ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.d(160); easing.type: Easing.OutCubic }
-            NumberAnimation { target: motion; property: "s"; from: 0.97; to: 1; duration: Theme.d(160); easing.type: Easing.OutCubic }
-            NumberAnimation { target: motion; property: "dy"; from: pop.above ? 5 : -5; to: 0; duration: Theme.d(160); easing.type: Easing.OutCubic }
-        }
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.d(120); easing.type: Easing.OutCubic }
     }
     exit: Transition {
-        ParallelAnimation {
-            NumberAnimation { property: "opacity"; to: 0; duration: Theme.d(100); easing.type: Easing.OutCubic }
-            NumberAnimation { target: motion; property: "s"; to: 0.98; duration: Theme.d(100); easing.type: Easing.OutCubic }
-            NumberAnimation { target: motion; property: "dy"; to: pop.above ? 3 : -3; duration: Theme.d(100); easing.type: Easing.OutCubic }
-        }
+        NumberAnimation { property: "opacity"; to: 0; duration: Theme.d(80); easing.type: Easing.OutCubic }
     }
     QtObject {
         id: motion
@@ -266,6 +261,7 @@ Popup {
             }
         }
         Flickable {
+            id: menuFlick
             anchors.fill: parent
             anchors.margins: 5
             clip: true
@@ -275,7 +271,7 @@ Popup {
             ScrollBar.vertical: VScrollBar { }
             ColumnLayout {
                 id: col
-                width: parent.width
+                width: menuFlick.width - (menuFlick.contentHeight > menuFlick.height ? 8 : 0)
                 spacing: 2
                 // .pop h6
                 Text {
@@ -317,12 +313,15 @@ Popup {
                         Component {
                             id: headC
                             Text {
-                                topPadding: 6; bottomPadding: 6; leftPadding: 10
+                                topPadding: 6; bottomPadding: 4; leftPadding: 10; rightPadding: 10
                                 text: row.modelData.head
                                 color: Theme.t3
                                 font.family: Theme.fontUi
                                 font.pixelSize: 11
-                                font.weight: Font.Medium
+                                font.weight: Font.DemiBold
+                                font.letterSpacing: 0.3
+                                opacity: 0.82
+                                renderType: Theme.textRender
                                 wrapMode: Text.Wrap
                             }
                         }
@@ -330,15 +329,19 @@ Popup {
                             id: optC
                             // Compact modern minimalist menu option row.
                             Rectangle {
-                                implicitHeight: Math.max(32, optRow.implicitHeight + 10)
+                                implicitHeight: Math.max(32, optRow.implicitHeight + (row.modelData.note ? 14 : 10))
                                 radius: 7
                                 opacity: row.modelData.disabled ? 0.4 : 1
                                 color: {
                                     const hot = (optHover.hovered || pop.keyIndex === row.index) && !row.modelData.disabled
+                                    const pressed = optTap.pressed && !row.modelData.disabled
                                     if (pop.checks[row.index] === true) {
                                         return Theme.light
-                                            ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, hot ? 0.13 : 0.085)
-                                            : Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, hot ? 0.20 : 0.14)
+                                            ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, pressed ? 0.16 : hot ? 0.13 : 0.085)
+                                            : Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, pressed ? 0.24 : hot ? 0.20 : 0.14)
+                                    }
+                                    if (pressed) {
+                                        return Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.085) : Qt.rgba(1, 1, 1, 0.12)
                                     }
                                     if (hot) {
                                         return Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.055) : Qt.rgba(1, 1, 1, 0.08)
@@ -346,8 +349,6 @@ Popup {
                                     return "transparent"
                                 }
                                 Behavior on color { ColorAnimation { duration: Theme.d(140); easing.type: Easing.OutCubic } }
-                                scale: (!Theme.reduced && optTap.pressed) ? 0.985 : 1.0
-                                Behavior on scale { NumberAnimation { duration: Theme.d(140); easing.type: Easing.OutCubic } }
                                 border.width: pop.keyIndex === row.index ? 1 : 0
                                 border.color: Theme.accent
                                 Accessible.role: Accessible.MenuItem
@@ -371,7 +372,7 @@ Popup {
                                     ColumnLayout {
                                         Layout.fillWidth: true
                                         Layout.minimumWidth: 0
-                                        spacing: 1
+                                        spacing: row.modelData.note ? 3 : 1
                                         Text {
                                             id: optLabel
                                             objectName: "vmenu-option-label"
@@ -395,6 +396,9 @@ Popup {
                                             color: Theme.t3
                                             font.family: Theme.fontUi
                                             font.pixelSize: 11
+                                            lineHeight: 1.3
+                                            opacity: 0.9
+                                            renderType: Theme.textRender
                                             wrapMode: Text.Wrap
                                         }
                                     }

@@ -3309,11 +3309,11 @@ VPage {
     // presets.js VY.presetMenu(app, anchor, 'list').
     VMenu {
         id: presetMenu
-        title: veyra.nodeMode === 1 ? qsTr("节点预设") : qsTr("预设与场景方案")
         readonly property var scenarios: veyra.nodeMode === 0
-            ? (veyra.scenarioPresets || []).map(s => ({ label: s.label, note: s.note, tag: qsTr("方案"), scenario: s.id }))
+            ? (veyra.scenarioPresets || []).map(s => ({ label: s.label, note: s.note, scenario: s.id }))
             : []
-        items: (scenarios.length > 0 ? [{ head: qsTr("推荐场景方案（按显卡自动适配）") }].concat(scenarios).concat([{ head: qsTr("已保存与内置预设") }]) : [])
+        title: scenarios.length > 0 ? "" : (veyra.nodeMode === 1 ? qsTr("节点预设") : qsTr("预设"))
+        items: (scenarios.length > 0 ? [{ head: qsTr("推荐场景方案 · 按显卡自动适配") }].concat(scenarios).concat([{ sep: true }, { head: qsTr("已保存与内置预设") }]) : [])
             .concat(veyra.presets.filter(p => p.nodeMode === (veyra.nodeMode === 1))
                 .map(p => ({ label: p.name, note: p.note, checked: p.name === veyra.currentPresetName,
                              tag: p.builtin ? qsTr("内置") : "", preset: p.index })))
