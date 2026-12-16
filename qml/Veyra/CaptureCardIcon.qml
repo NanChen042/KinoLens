@@ -40,8 +40,7 @@ Item {
         width: 48
         height: 48
         anchors.centerIn: parent
-        scale: (Math.min(art.width, art.height) / 48) * ((!Theme.reduced && art.hovered) ? 1.04 : 1.0)
-        Behavior on scale { NumberAnimation { duration: Theme.d(220); easing.type: Easing.OutCubic } }
+        scale: Math.min(art.width, art.height) / 48
         antialiasing: true
         preferredRendererType: (typeof vySoftwareUi !== "undefined" && vySoftwareUi)
             ? Shape.GeometryRenderer : Shape.CurveRenderer

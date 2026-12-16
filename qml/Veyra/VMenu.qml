@@ -225,10 +225,10 @@ Popup {
                     source: shadowSrc
                     anchors.fill: shadowSrc
                     shadowEnabled: true
-                    shadowColor: Theme.light ? Qt.rgba(0.06, 0.09, 0.16, 0.14) : Qt.rgba(0, 0, 0, 0.52)
-                    shadowBlur: 0.72
-                    blurMax: 28
-                    shadowVerticalOffset: 6
+                    shadowColor: Theme.light ? Qt.rgba(0.06, 0.09, 0.16, 0.08) : Qt.rgba(0, 0, 0, 0.38)
+                    shadowBlur: 0.65
+                    blurMax: 22
+                    shadowVerticalOffset: 4
                     autoPaddingEnabled: true
                 }
             }
@@ -239,28 +239,21 @@ Popup {
             sourceComponent: Item {
                 Rectangle {
                     anchors.fill: parent
-                    anchors.leftMargin: -3; anchors.rightMargin: -3
-                    anchors.topMargin: -1; anchors.bottomMargin: -7
-                    radius: 14
-                    color: Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.055) : Qt.rgba(0, 0, 0, 0.24)
-                }
-                Rectangle {
-                    anchors.fill: parent
-                    anchors.leftMargin: -1; anchors.rightMargin: -1
-                    anchors.topMargin: 0; anchors.bottomMargin: -2
-                    radius: 12
-                    color: Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.08) : Qt.rgba(0, 0, 0, 0.34)
+                    anchors.topMargin: 2
+                    anchors.bottomMargin: -2
+                    radius: 11
+                    color: Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.045) : Qt.rgba(0, 0, 0, 0.20)
                 }
             }
         }
         Rectangle {
             anchors.fill: parent
             radius: 11
-            color: Theme.light ? Qt.rgba(0.996, 0.997, 1.0, 0.98)
-                 : Theme.dusk  ? Qt.rgba(0.118, 0.108, 0.200, 0.97)
-                               : Qt.rgba(0.106, 0.109, 0.133, 0.97)
+            color: Theme.light ? "#FFFFFF"
+                 : Theme.dusk  ? "#1E1C33"
+                               : "#1B1B21"
             border.width: 1
-            border.color: Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.085) : Qt.rgba(1, 1, 1, 0.11)
+            border.color: Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.11) : Qt.rgba(1, 1, 1, 0.11)
             Rectangle {
                 anchors.top: parent.top
                 anchors.topMargin: 1

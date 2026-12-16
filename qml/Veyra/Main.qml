@@ -426,20 +426,18 @@ Window {
         Rectangle {
             z: -1
             radius: 8
-            color: Theme.light ? Qt.rgba(1, 1, 1, 0.97)
-                 : Theme.dusk  ? Qt.rgba(0.125, 0.115, 0.21, 0.96)
-                               : Qt.rgba(0.115, 0.118, 0.14, 0.96)
+            color: Theme.light ? "#FFFFFF"
+                 : Theme.dusk  ? "#201D36"
+                               : "#1D1E24"
             border.width: 1
             border.color: Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.10) : Qt.rgba(1, 1, 1, 0.12)
             Rectangle {
                 z: -1
                 anchors.fill: parent
                 anchors.topMargin: 1
-                anchors.bottomMargin: -2
-                anchors.leftMargin: -1
-                anchors.rightMargin: -1
-                radius: 9
-                color: Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.07) : Qt.rgba(0, 0, 0, 0.28)
+                anchors.bottomMargin: -1
+                radius: 8
+                color: Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.04) : Qt.rgba(0, 0, 0, 0.20)
             }
         }
     }
