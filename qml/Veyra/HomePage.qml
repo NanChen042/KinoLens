@@ -475,59 +475,94 @@ VPage {
             id: resume
             objectName: "home-resume"
             Layout.alignment: Qt.AlignHCenter
-            // The last source actually used: capture card, PS5 or screen capture.
+            Layout.topMargin: root.compact ? 4 : 8
             readonly property var last: veyra.lastSource
             visible: last.kind !== undefined
-            implicitWidth: launcherDeck.deckWidth
-            implicitHeight: 54
-            radius: 14
+            implicitWidth: Math.min(launcherDeck.deckWidth, resumeRow.implicitWidth + 24)
+            implicitHeight: 38
+            radius: 99
+            color: resumeHover.hovered ? (Theme.light ? "#FFFFFF" : Theme.card3)
+                 : (Theme.light ? Qt.rgba(1, 1, 1, 0.86) : Theme.card2)
             border.width: 1
-            border.color: Theme.stroke
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: Theme.accentSoft }
-                GradientStop { position: 1.0; color: Theme.tint(0.03) }
-            }
+            border.color: (activeFocus || resumeHover.hovered)
+                ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, Theme.light ? 0.50 : 0.55)
+                : Theme.stroke
+            Behavior on color { ColorAnimation { duration: Theme.d(160) } }
+            Behavior on border.color { ColorAnimation { duration: Theme.d(160) } }
+            scale: resumeTap.pressed ? 0.98 : 1.0
+            Behavior on scale { NumberAnimation { duration: Theme.d(260); easing.bezierCurve: Theme.spring } }
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("继续上次")
+            Keys.onReturnPressed: veyra.resumeLastSource()
+            Keys.onEnterPressed: veyra.resumeLastSource()
+            Keys.onSpacePressed: veyra.resumeLastSource()
+
             RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 14
-                anchors.rightMargin: 10
-                spacing: 14
+                id: resumeRow
+                anchors.centerIn: parent
+                spacing: 8
+                VIcon {
+                    name: resume.last.kind === "screen" ? "monitor" : resume.last.kind === "capture" ? "video" : "play"
+                    size: 14
+                    color: Theme.accent
+                }
+                Text {
+                    renderType: Theme.textRender
+                    text: qsTr("继续上次")
+                    color: Theme.t1
+                    font.family: Theme.fontUi
+                    font.pixelSize: 12.5
+                    font.weight: Font.DemiBold
+                    font.variableAxes: Theme.axesDemiBold
+                }
+                Text {
+                    renderType: Theme.textRender
+                    text: "·"
+                    color: Theme.t3
+                    font.family: Theme.fontUi
+                    font.pixelSize: 12.5
+                }
+                Text {
+                    renderType: Theme.textRender
+                    Layout.maximumWidth: Math.max(80, launcherDeck.deckWidth - 200)
+                    text: Theme.cleanDisplayLabel(resume.last.summary || "")
+                    color: Theme.t2
+                    font.family: Theme.fontUi
+                    font.pixelSize: 12.5
+                    elide: Text.ElideRight
+                }
                 Rectangle {
-                    implicitWidth: 34; implicitHeight: 34; radius: 10
-                    color: Theme.accentSoft
-                    VIcon {
+                    implicitWidth: resumeCtaRow.implicitWidth + 14
+                    implicitHeight: 24
+                    radius: 99
+                    color: resumeHover.hovered ? Theme.accent : Theme.accentSoft
+                    Behavior on color { ColorAnimation { duration: Theme.d(160) } }
+                    Row {
+                        id: resumeCtaRow
                         anchors.centerIn: parent
-                        name: resume.last.kind === "screen" ? "monitor" : resume.last.kind === "capture" ? "video" : "gamepad"
-                        color: Theme.accent
+                        spacing: 4
+                        VIcon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: "playfill"
+                            size: 10
+                            color: resumeHover.hovered ? "#FFFFFF" : Theme.accent
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            renderType: Theme.textRender
+                            text: qsTr("恢复")
+                            color: resumeHover.hovered ? "#FFFFFF" : Theme.accent
+                            font.family: Theme.fontUi
+                            font.pixelSize: 11.5
+                            font.weight: Font.DemiBold
+                            font.variableAxes: Theme.axesDemiBold
+                        }
                     }
-                }
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 2
-                    Text { renderType: Theme.textRender;
-                        text: qsTr("继续上次")
-                        color: Theme.t1
-                        font.family: Theme.fontUi
-                        font.pixelSize: Theme.fsBody
-                        font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
-                    }
-                    Text { renderType: Theme.textRender;
-                        Layout.fillWidth: true
-                        text: Theme.cleanDisplayLabel(resume.last.summary || "")
-                        color: Theme.t2
-                        font.family: Theme.fontUi
-                        font.pixelSize: 12
-                        elide: Text.ElideRight
-                    }
-                }
-                VButton {
-                    text: qsTr("开始")
-                    iconName: "play"
-                    primary: true
-                    onClicked: veyra.resumeLastSource()
                 }
             }
+            HoverHandler { id: resumeHover; cursorShape: Qt.PointingHandCursor }
+            TapHandler { id: resumeTap; onTapped: veyra.resumeLastSource() }
         }
 
         // .recent: 692 wide, left-aligned, wrapping; "最近" in --v-t3 then 28px chips
@@ -613,7 +648,7 @@ VPage {
                 anchors.top: parent.top
                 text: qsTr("清空")
                 iconName: "trash"
-                primary: true
+                primary: false
                 tip: qsTr("只清空这个列表，不会删除文件。")
                 onClicked: clearRecentConfirm.open()
             }
