@@ -1,6 +1,6 @@
 // 浅色 (light) palette startup intro — "Morning Atelier" (~1.48 s).
 //
-// Always runs at a calm, tactile 1.48 s pace (independent of startup music beats).
+// Always runs at a calm, tactile 1.48 s pace.
 // Software-scene-graph safe: only Image, Rectangle, opacity and transforms with
 // pre-baked morning mist and segmented aperture rings (make-intro-classic-light.py).
 // Seamless pixel handoff onto HomePage's real logoImg and title.

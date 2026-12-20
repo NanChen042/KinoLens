@@ -1301,6 +1301,7 @@ Window {
         owner: root
         playlist: veyra.playlist
         hasRecentFiles: veyra.recentFiles.length > 0
+        m3uBusy: veyra.m3uBusy
         toggleShortcut: veyra.shortcuts.playlist || "Ctrl+P"
         pinned: veyra.preferences.playlistPinned === true
         savedWidth: Number(veyra.preferences.playlistWidth || 500)
@@ -1313,6 +1314,10 @@ Window {
         onAddFiles: veyra.addPlaylistFilesDialog()
         onAddFolder: veyra.addPlaylistFolderDialog()
         onClearRecentFiles: veyra.clearRecentFiles()
+        onImportM3uFile: veyra.importM3uFileDialog()
+        onImportM3uUrl: url => veyra.importM3uUrl(url)
+        onRefreshM3uSource: id => veyra.refreshM3uSource(id)
+        onRemoveM3uSource: id => veyra.removeM3uSource(id)
     }
     NrTuningWindow {
         id: nrTuningWindow
@@ -1324,6 +1329,23 @@ Window {
         onSizeSaved: (w, h) => {
             veyra.setPreference("nrStudioWidth", w)
             veyra.setPreference("nrStudioHeight", h)
+        }
+    }
+    // Independent of the auto-hiding controls. Keep this out of both the
+    // D3D12 picture and the optional subtitle / GameSub recording overlays.
+    Loader {
+        id: recordingIndicator
+        active: root.visible && root.fullscreen && veyra.recording
+        sourceComponent: RecordingIndicator {
+            owner: root
+            paused: veyra.recordingState.paused === true
+            elapsed: veyra.formatTime(Math.floor(veyra.recordingState.seconds || 0)).padStart(5, "0")
+            interactive: !root.fullLocked && !root.ps5InputLocked && !veyra.moonlightCaptured && dialogs.dialog === ""
+            onPauseRequested: pause => veyra.setRecordingPaused(pause)
+            Component.onCompleted: {
+                veyra.excludeRecordingIndicator(this)
+                show()
+            }
         }
     }
     FullscreenBar {
@@ -1846,9 +1868,7 @@ Window {
         if (!root.fullscreen && !root.maximized && !root.cinema)
             veyra.rememberWindowSize(root.width, root.height)
     }
-    // Per-palette startup intros: ClassicIntro (~1.52s) / LightIntro (~1.48s) run at a
-    // clean fixed pace independent of startup music; DuskIntro (~3.26s) keeps its music
-    // beat sync. Unloaded cleanly on finish so idle cost stays zero.
+    // Each intro uses its own frame clock and unloads on completion.
     property string introPalette: "classic"
     Component {
         id: classicIntroComp
@@ -1997,11 +2017,11 @@ Window {
             anchors.centerIn: parent
             name: "music"
             size: 16
-            color: vyMusic.muted ? Theme.t3 : Theme.t1
+            color: (typeof vyMusic !== "undefined" && vyMusic.muted) ? Theme.t3 : Theme.t1
         }
         // Muted: the note crossed out.
         Rectangle {
-            visible: vyMusic.muted
+            visible: typeof vyMusic !== "undefined" && vyMusic.muted
             anchors.centerIn: parent
             width: 22
             height: 2
