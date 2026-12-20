@@ -23,7 +23,7 @@
 </p>
 
 <p>
-  <b>当前版本：<code>2.2.5.3-mod</code></b> · Windows 11 x64 · DirectX 12 · NVIDIA &amp; AMD · 更新日期：<b>2026-12-16</b>
+  <b>当前版本：<code>2.2.6.1-mod</code></b> · Windows 11 x64 · DirectX 12 · NVIDIA &amp; AMD · 更新日期：<b>2026-12-20</b>
 </p>
 
 <sub>独立定制发行版 · 基于开源项目 Veyra 与 LocalizationPlus 深度整合与重构</sub>
@@ -55,18 +55,18 @@
   - **除了 `Setup.exe` 什么都不用多下**，装完直接用。
 - **情况 2 · 开启满血 AI 补帧与画质**（NVIDIA DLSS / VFG 补帧丝滑 / NR / XeSS，**无需**四库语音字幕）：
   - 按显卡下载 **1 个标准运行库包**，解压后在软件内一键导入：
-    - **NVIDIA 显卡（764 MiB）**：[`Veyra-2.2.5-NVIDIA-win64-portable.zip`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable.zip)
-    - **AMD 显卡（942 MiB）**：[`Veyra-2.2.5-AMD-win64-portable.zip`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable.zip)
+    - **NVIDIA 显卡**：[`Veyra-2.2.6-NVIDIA-win64-portable.zip`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.6/Veyra-2.2.6-NVIDIA-win64-portable.zip)
+    - **AMD 显卡**：[`Veyra-2.2.6-AMD-win64-portable.zip`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.6/Veyra-2.2.6-AMD-win64-portable.zip)
 - **情况 3 · 全都要**（满血 AI 补帧画质 + GTA 6 电台 / 歌词 / 路人 / 警频完整四库中英字幕）：
   - **无需再下上面的标准包**，按显卡下载对应 **双分卷完整包（共 2 个文件）** 到同一文件夹，用 7-Zip / Bandizip 右键解压 `.zip.001` 后一键导入，一次全齐：
-    - **NVIDIA 完整四库包（2.94 GiB）**：[`分卷 1 (.zip.001)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.001) · [`分卷 2 (.zip.002)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.002)
-    - **AMD 完整四库包（3.12 GiB）**：[`分卷 1 (.zip.001)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.001) · [`分卷 2 (.zip.002)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.002)
-  - *（可选：若已导入 2.2.5 四库并希望补充 2.2.5.2 新增的 209 条军方语音，可前往 [`Veyra-LocalizationPlus v2.2.5.2`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/v2.2.5.2) 获取 64 MB 增量升级包或单独四库包。）*
+    - **NVIDIA 完整四库包**：[`分卷 1 (.zip.001)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.6/Veyra-2.2.6-NVIDIA-win64-portable-RadioSub.zip.001) · [`分卷 2 (.zip.002)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.6/Veyra-2.2.6-NVIDIA-win64-portable-RadioSub.zip.002)
+    - **AMD 完整四库包**：[`分卷 1 (.zip.001)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.6/Veyra-2.2.6-AMD-win64-portable-RadioSub.zip.001) · [`分卷 2 (.zip.002)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.6/Veyra-2.2.6-AMD-win64-portable-RadioSub.zip.002)
+  - *（已导入 `2.2.5` 运行库或四库包的老用户可直接复用，无需重复下载；若需补充新增军方语音，也可前往 [`Veyra-LocalizationPlus v2.2.5.2`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/v2.2.5.2) 获取 64 MB 增量升级包。）*
 
 #### 导入方法与避坑提示
 1. **一键自动导入**：打开 VeyraMod → **设置 → 组件与许可 → 选择目录导入…**，选中刚刚解压好的文件夹。软件会自动识别内部的 `runtime/`（含 `app\runtime\`）、`runtime_local/` 与 `GameSub/`，自动执行 `prepare_resources` 解包并补齐 `update-version.json`，重启后即可删除临时下载压缩包释放磁盘空间。
 2. **采集卡四库字幕权限提示**：若采集卡画面正常但四库字幕提示「当前片源没有可匹配的 PCM 音频」，请打开 Windows **设置 → 隐私和安全性 → 麦克风**，开启「**允许桌面应用访问你的麦克风**」后重启软件即可（Windows 将采集卡音频归类为录音设备）。
-3. **后续软件内一键升级**：VeyraMod 启动后自动检查本仓库新版本，支持 3/4 段版本号（如 `2.2.5.3-mod`），检测到更新后可在顶部提示条或 **设置 → 关于** 一键自动下载安装（支持镜像回退与 SHA-256 校验，升级后永久保留已导入的 `runtime/` 与 `GameSub/`）。
+3. **后续软件内一键升级**：VeyraMod 启动后自动检查本仓库新版本，支持 3/4 段版本号（如 `2.2.6.1-mod`），检测到更新后可在顶部提示条或 **设置 → 关于** 一键自动下载安装（支持镜像回退与 SHA-256 校验，升级后永久保留已导入的 `runtime/` 与 `GameSub/`）。
 
 <details>
 <summary>查看手动目录结构对照（仅手动拷贝用户需要）</summary>
@@ -145,7 +145,23 @@ D:\Game\VeyraMod\
 - **内置定制 GameSub HUD**：优先使用 VeyraMod 内置精修歌词与毛玻璃警频 HUD，导入或更新离线字幕包不会覆盖自定义样式，同时完全兼容用户放入 `GameSub/ui/hud-layout.json` 的自定义布局。
 - **聚焦常用片源**：保留本地视频、采集卡、屏幕捕获、极简 / 专业列表 / 节点 / 调色 / 导出全管线，精简冗余串流、赞助与推广入口。
 
-### 最新更新 · `2.2.5.3-mod`
+### 最新更新 · `2.2.6.1-mod`
+- **完整融合上游 Veyra `v2.2.6` 核心升级**：
+  - **VFG 补帧 DirectML 图构建与 AMD SM 6.6 加速**：新增 `VfgDmlGraphBuilder` 与 5 个 SM 6.6 着色器（修复无 AMD DML SDK 环境的 CI `#else` 存根签名），进一步提升 AMD/Intel/NVIDIA 兼容与吞吐效率；
+  - **GTA 6 HUD 与小地图保护**：新增 `HudLockVfgLayout` / `HudLockVfgCompose` 补帧保护管线与独立标注；
+  - **IPTV / M3U / M3U8 频道列表与切台**：播放地址与播放列表支持导入本地/网络 M3U/M3U8 列表（自动区分 HLS 直播流与 IPTV 频道表），播放列表支持频道图标、分组字幕与快捷切台；
+  - **采集配置档（Capture Profiles）**：采集卡对话框新增「采集配置」分组，支持一键保存、覆盖保存、切换与删除设备/格式/色彩/音频配置；
+  - **录制暂停与独立状态指示器**：新增录制暂停/恢复与全屏独立 `RecordingIndicator`（不进入 D3D12 画面与字幕叠加）；
+  - **专业模式实时码率面板**：重写为「输入 / 视频 / 音频 / 预览」布局，直显视频编码、总码率与音频采样规格。
+- **同步合入 LocalizationPlus `v2.2.6.1` 警情修复**：
+  - 过期警情报告自动淘汰，静默超过 2 分钟自动重置警情事件（避免旧增援/通缉状态永久残留），并补全增援通知转入状态板前的单测校验。
+- **保留 VeyraMod 专属特性与细节改进**：
+  - 完整保留 **启动音乐（`StartupMusic`）**、独立日落 `wordmark-dusk` / `DuskIntro`、钛金属镜头图标、`VToast` / `VMenu` / `VSelect` 现代极简浮层与全部个性化设置；
+  - 新增超分「直通未生效」原因提示（如 2K 源匹配 2K 目标无需放大时在状态说明中给出明确解释）。
+
+<details>
+<summary>查看历史版本更新 · 2.2.5.3-mod</summary>
+
 - **全新品牌图标与独立日落主题**：全尺寸 `16–256px` 钛金属电影镜头应用图标（浅色 / 深色主页与开场动画同步升级），完整保留日落主题专属的 `wordmark-dusk` 图形与独立开场动画；顶部导航栏统一 `home` 图标并补全悬浮提示与无障碍名称。
 - **现代极简浮层与交互重构**：
   - 新增统一极简提示条 `VToast`（替代旧荧光绿提示，支持状态徽标、悬停暂停、单击关闭、整数像素滑入，并自动避让更新横幅与专业模式工具栏）；
@@ -157,6 +173,8 @@ D:\Game\VeyraMod\
   - **软件内自动更新边界加固**：镜像下载 SHA-256 校验失败自动回退 GitHub 直连重下；正在导出或录制时拦截更新；Windows 改用 `ShellExecuteExW` 正确识别 UAC 取消且不再误退出主程序；
   - **场景方案状态同步**：修复应用 6 套「推荐场景方案」后顶部按钮仍显示「自定义」且菜单无勾选的问题（手动修改任意参数自动恢复「自定义」）；
   - **其余细节修复**：修复 `ProPerfOrbs` 不存在的 `onHasSourceChanged` 信号、导出页 `exp` 顶部胶囊高亮错位、`gameSubHudConfig` 改为带 `NOTIFY` 支持放进 `hud-layout.json` 免重启热识别、`Shape.CurveRenderer` 补齐软件渲染回退与 GPU 重置刷新，以及组件就绪状态改用 `fromManifest` 标记替代 `list.length > 5`。
+
+</details>
 
 <details>
 <summary>查看历史版本更新 · 2.2.5.2-mod</summary>

@@ -23,7 +23,7 @@
 </p>
 
 <p>
-  <b>Version: <code>2.2.5.3-mod</code></b> · Windows 11 x64 · DirectX 12 · NVIDIA &amp; AMD · Updated: <b>2026-12-16</b>
+  <b>Version: <code>2.2.6.1-mod</code></b> · Windows 11 x64 · DirectX 12 · NVIDIA &amp; AMD · Updated: <b>2026-12-20</b>
 </p>
 
 <sub>Independent customized distribution · Built atop open-source Veyra &amp; LocalizationPlus</sub>
@@ -55,18 +55,18 @@ Open-source CI builds exclude proprietary vendor GPU runtimes (`runtime/`) and t
   - **Nothing extra needed** — `Setup.exe` works out of the box.
 - **Option 2 · Full AI Frame Generation & GPU Enhancement** (NVIDIA DLSS / VFG Smooth / NR / XeSS, without GameSub databases):
   - Download **1 Standard pack** for your GPU, extract it, and use the in-app one-click importer:
-    - **NVIDIA (764 MiB)**: [`Veyra-2.2.5-NVIDIA-win64-portable.zip`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable.zip)
-    - **AMD (942 MiB)**: [`Veyra-2.2.5-AMD-win64-portable.zip`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable.zip)
+    - **NVIDIA**: [`Veyra-2.2.6-NVIDIA-win64-portable.zip`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.6/Veyra-2.2.6-NVIDIA-win64-portable.zip)
+    - **AMD**: [`Veyra-2.2.6-AMD-win64-portable.zip`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.6/Veyra-2.2.6-AMD-win64-portable.zip)
 - **Option 3 · Everything** (Full GPU runtimes + 4-channel GTA 6 Radio / Lyrics / NPC / Police offline subtitles):
   - **Skip the Standard pack above** — download both parts of the RadioSub archive into the same folder, extract `.zip.001` with 7-Zip / Bandizip, and run the in-app one-click importer once:
-    - **NVIDIA Full Pack (2.94 GiB)**: [`Part 1 (.zip.001)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.001) · [`Part 2 (.zip.002)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.002)
-    - **AMD Full Pack (3.12 GiB)**: [`Part 1 (.zip.001)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.001) · [`Part 2 (.zip.002)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.002)
-  - *(Optional: to add the 209 new military radio lines from LocalizationPlus 2.2.5.2 onto an existing 2.2.5 GameSub folder, see [`Veyra-LocalizationPlus v2.2.5.2`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/v2.2.5.2).)*
+    - **NVIDIA Full Pack**: [`Part 1 (.zip.001)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.6/Veyra-2.2.6-NVIDIA-win64-portable-RadioSub.zip.001) · [`Part 2 (.zip.002)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.6/Veyra-2.2.6-NVIDIA-win64-portable-RadioSub.zip.002)
+    - **AMD Full Pack**: [`Part 1 (.zip.001)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.6/Veyra-2.2.6-AMD-win64-portable-RadioSub.zip.001) · [`Part 2 (.zip.002)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.6/Veyra-2.2.6-AMD-win64-portable-RadioSub.zip.002)
+  - *(Existing `2.2.5` runtime and RadioSub packs remain fully compatible without re-downloading. To add the 209 military radio lines from LocalizationPlus 2.2.5.2 onto an existing GameSub folder, see [`Veyra-LocalizationPlus v2.2.5.2`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/v2.2.5.2).)*
 
 #### Import Steps & Tips
 1. **One-click importer**: Open VeyraMod → **Settings → Components & Licenses → Import Folder…**, then select the extracted folder. VeyraMod automatically locates `runtime/` (including nested `app\runtime\`), `runtime_local/`, and `GameSub/`, runs `gamesub.prepare_resources`, and generates `GameSub/update-version.json`. After restarting, you can safely delete the temporary downloaded files.
 2. **Capture-card audio permission tip**: If capture-card video plays normally but GameSub reports no matchable PCM audio, enable Windows **Settings → Privacy & security → Microphone → Let desktop apps access your microphone** and restart VeyraMod.
-3. **In-app silent upgrades**: VeyraMod automatically checks `NanChen042/VeyraMod` for new 3- or 4-segment releases (e.g. `2.2.5.3-mod`), with progress bar, mirror fallback, SHA-256 verification, and silent upgrade preserving `runtime/` and `GameSub/`.
+3. **In-app silent upgrades**: VeyraMod automatically checks `NanChen042/VeyraMod` for new 3- or 4-segment releases (e.g. `2.2.6.1-mod`), with progress bar, mirror fallback, SHA-256 verification, and silent upgrade preserving `runtime/` and `GameSub/`.
 
 <details>
 <summary>Manual folder layout reference (optional)</summary>
@@ -137,7 +137,7 @@ D:\Game\VeyraMod\
 
 ---
 
-## Highlights & Latest Update (`2.2.5.3-mod`)
+## Highlights & Latest Update (`2.2.6.1-mod`)
 
 ### VeyraMod Customizations
 - **Complete Brand & Data Isolation**: Isolated data, caches, screenshots, recordings, and startup registry keys (`%LOCALAPPDATA%\VeyraMod`, `runtime_local/user-data-veyramod`, `Pictures/VeyraMod`, `Videos/VeyraMod`).
@@ -145,7 +145,23 @@ D:\Game\VeyraMod\
 - **Built-In Refined GameSub HUD**: Prioritizes VeyraMod's custom lyrics and obsidian-glass police HUD so imported packs or plugin updates never overwrite your HUD look while preserving custom `GameSub/ui/hud-layout.json` files.
 - **Streamlined Sources**: Focuses on local video, capture cards, screen capture, Minimal/List/Nodes/Color/Export workflows without sponsor or external streaming clutter.
 
-### Latest Update · `2.2.5.3-mod`
+### Latest Update · `2.2.6.1-mod`
+- **Merged Upstream Veyra `v2.2.6` Core Improvements**:
+  - **VFG DirectML Graph Builder & AMD SM 6.6 Kernels**: Added `VfgDmlGraphBuilder` and 5 SM 6.6 shaders (and fixed the CI `#else` stub signature for builds without AMD DML SDK);
+  - **GTA 6 HUD & Minimap Protection**: Added `HudLockVfgLayout` / `HudLockVfgCompose` frame-generation protection shaders;
+  - **IPTV / M3U / M3U8 Playlists & Channel Switching**: Import local or remote M3U/M3U8 playlists (auto-distinguishing HLS streams from IPTV channel lists) with channel icons, group subtitles, and quick switching;
+  - **Capture Profiles**: Save, overwrite, load, and delete device/format/color/audio profiles inside the Capture Source dialog;
+  - **Recording Pause & Indicator**: Pause/resume recordings with a standalone fullscreen `RecordingIndicator` kept outside D3D12 frames and subtitle overlays;
+  - **Live Bitrate Telemetry**: Updated Pro Mode meters to Input / Video / Audio / Preview rows showing codec, total bitrate, and audio sample format.
+- **Cherry-Picked LocalizationPlus `v2.2.6.1` Police Fixes**:
+  - Expire stale police reports and reset the incident after two minutes of silence (preventing old deployments/wanted status from lingering indefinitely), plus verified deployment notice handoff tests.
+- **Preserved VeyraMod Customizations & Polish**:
+  - Retained **Startup Music (`StartupMusic`)**, independent Dusk `wordmark-dusk` / `DuskIntro`, Titanium Cinema Lens icon, minimalist `VToast` / `VMenu` / `VSelect`, and all isolated preferences;
+  - Added an explicit SR passthrough explanation hint in `Status.cpp` when a source already matches the target resolution (e.g., 2K → 2K).
+
+<details>
+<summary>Previous update · 2.2.5.3-mod</summary>
+
 - **New App Icon & Independent Dusk Theme**: Full `16–256px` Titanium Cinema Lens app icon (with updated Light/Dark home and intros), while preserving the independent Dusk `wordmark-dusk` artwork and `DuskIntro`; unified the `TopDock` home button with tooltip and accessibility metadata.
 - **Modern Minimalist Popups & UI Polish**:
   - Introduced unified minimalist `VToast` notifications (replacing legacy bright-green boxes with clean status badges, hover-pause, click-to-dismiss, integer-pixel slides, and automatic clearance below update banners and Pro/Node toolbars);
@@ -157,6 +173,8 @@ D:\Game\VeyraMod\
   - **In-App Updater Hardening**: Automatically falls back from mirror to GitHub direct on SHA-256 mismatch, blocks updates while exporting or recording, and uses `ShellExecuteExW` on Windows so cancelling UAC never quits the app;
   - **Active Scenario Tracking**: Applying any of the 6 recommended scenario presets now displays its active name and checkmark instead of falling back to "Custom" (resetting automatically when parameters are edited);
   - **Additional Fixes**: Replaced non-existent `onHasSourceChanged` in `ProPerfOrbs`, fixed TopDock indicator highlight on Export (`exp`), made `gameSubHudConfig` dynamically refreshable without restart, added `vySoftwareUi` + `uiDeviceGeneration` fallbacks on accent swatch `Shape`s, and tagged manifest components cleanly.
+
+</details>
 
 <details>
 <summary>Previous update · 2.2.5.2-mod</summary>
