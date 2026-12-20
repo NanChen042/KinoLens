@@ -450,7 +450,7 @@ def expire_person_facts(status, cutoff):
             if person_changed:
                 changed = True
                 person['description'] = _appearance_description(person)
-                person['descriptionEn'] = _appearance_description(person, original=True)
+                person.pop('descriptionEn', None)
         if not people:
             del status[key]
 

@@ -14,13 +14,8 @@ import sqlite3
 from .police_clothing import clothing_update, merge_clothing
 from .police_support import support_update
 from .police_semantics import normalize_reviewed_effects
-<<<<<<< HEAD
-from .police_ui_metadata import annotation_is_accepted, common_effects, apply_reviewed_effects, project_display_location, merge_single_person
-=======
 from .police_ui_metadata import (annotation_is_accepted, common_effects, apply_reviewed_effects,
-                                project_display_location, merge_single_person, report_fields, shared_labels,
-                                expire_person_facts)
->>>>>>> 74939192 (Expire stale police reports and reset the incident after two minutes of silence)
+                                 project_display_location, merge_single_person, expire_person_facts)
 
 
 VERIFIED = {'verified_event', 'verified_speech_context', 'verified_grammar_no_event_id'}
