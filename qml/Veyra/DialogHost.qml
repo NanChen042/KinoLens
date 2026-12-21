@@ -144,7 +144,7 @@ Item {
             if (host.dialog !== "" || host.onboardingActive || sharedConfirm.shown)
                 return
             gameSubUpdateConfirm.ask(qsTr("本地化增强插件有更新"),
-                qsTr("下载后将在下次打开 VeyraMod 时生效。播放器和字幕数据库保持不变。"),
+                qsTr("下载后将在下次打开 KinoLens 时生效。播放器和字幕数据库保持不变。"),
                 qsTr("下载更新"), () => veyra.gameSubUpdates.download())
         }
     }

@@ -162,7 +162,7 @@ VPage {
                 Layout.alignment: Qt.AlignHCenter
                 visible: !Theme.dusk
                 opacity: root.introHold ? 0 : 1
-                text: "VeyraMod"
+                text: "KinoLens"
                 color: Theme.t1
                 font.family: Theme.fontUi
                 font.pixelSize: Theme.fsH1
@@ -182,7 +182,7 @@ VPage {
                     spacing: 5
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("基于 Veyra (GPL-3.0) 修改的自定义衍生版 ·")
+                        text: qsTr("原 VeyraMod · 基于开源项目 Veyra (Likely7) 修改整合 (GPL-3.0) ·")
                         color: sponsorHover.hovered ? Theme.t1 : Theme.t2
                         font.family: Theme.fontUi
                         font.pixelSize: Theme.fsBody

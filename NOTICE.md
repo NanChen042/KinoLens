@@ -1,5 +1,7 @@
 # Notice and Additional Permissions
 
+> **Rebrand & Derivative Notice**: **KinoLens** (formerly **VeyraMod**) is an independent derivative distribution built atop open-source [**Likely7/Veyra-NRVideo**](https://github.com/Likely7/Veyra-NRVideo) and [**liusihang/Veyra-LocalizationPlus**](https://github.com/liusihang/Veyra-LocalizationPlus). Original copyrights and GNU GPL v3.0 notices below are preserved in full.
+
 Copyright (c) 2026 Likely7 and Veyra contributors
 
 Veyra is free software licensed under the GNU General Public License, version 3 only (`GPL-3.0-only`). See [LICENSE](LICENSE) for the full text of the GNU General Public License version 3, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party component attributions, upstream licenses, and runtime provenance.

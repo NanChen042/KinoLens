@@ -6,7 +6,7 @@
 namespace veyra::ui::login_startup {
 
 inline constexpr wchar_t runKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-inline constexpr wchar_t valueName[] = L"VeyraMod";
+inline constexpr wchar_t valueName[] = L"KinoLens";
 inline constexpr size_t maxCommandLength = 260; // Windows Run key contract
 
 inline std::filesystem::path executableForPlayer(const std::filesystem::path& player) {
@@ -41,7 +41,7 @@ inline LSTATUS setEnabled(HKEY registry, const std::filesystem::path& executable
     const auto command = commandFor(executable);
     // Serialize toggles from two copies in the same Windows session. A busy
     // toggle can be retried without waiting on the GUI thread.
-    const HANDLE lock = CreateMutexW(nullptr, FALSE, L"Local\\VeyraMod.LoginStartup");
+    const HANDLE lock = CreateMutexW(nullptr, FALSE, L"Local\\KinoLens.LoginStartup");
     if (!lock) return GetLastError();
     const DWORD wait = WaitForSingleObject(lock, 0);
     if (wait != WAIT_OBJECT_0 && wait != WAIT_ABANDONED) {
@@ -57,6 +57,7 @@ inline LSTATUS setEnabled(HKEY registry, const std::filesystem::path& executable
         else if (attrs & FILE_ATTRIBUTE_DIRECTORY) status = ERROR_DIRECTORY;
         else status = RegSetKeyValueW(registry, runKey, valueName, REG_SZ, command.c_str(),
                                       static_cast<DWORD>((command.size() + 1) * sizeof(wchar_t)));
+        if (status == ERROR_SUCCESS) RegDeleteKeyValueW(registry, runKey, L"VeyraMod");
     } else if (!enabled) {
         if (status == ERROR_SUCCESS) status = RegDeleteKeyValueW(registry, runKey, valueName);
         if (status == ERROR_FILE_NOT_FOUND || status == ERROR_ALREADY_EXISTS) status = ERROR_SUCCESS;

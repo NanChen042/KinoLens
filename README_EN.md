@@ -1,21 +1,21 @@
 <div align="center">
 
-<img src="assets/veyra-app-icon.png" alt="VeyraMod Logo" width="112" />
+<img src="assets/veyra-app-icon.png" alt="KinoLens Logo" width="112" />
 
-# VeyraMod
+# KinoLens
 
 **Real-Time GPU Video Enhancement · AI Frame Generation · Offline GameSub HUD for Windows**
 
 <p>
-  <a href="https://github.com/NanChen042/VeyraMod/releases/latest">
-    <img src="https://img.shields.io/badge/%E2%AC%87_Download_Latest_VeyraMod_(Setup.exe)-FF6B2C?style=for-the-badge&logo=windows11&logoColor=white" alt="Download Latest VeyraMod (Setup.exe)" />
+  <a href="https://github.com/NanChen042/KinoLens/releases/latest">
+    <img src="https://img.shields.io/badge/%E2%AC%87_Download_Latest_KinoLens_(Setup.exe)-FF6B2C?style=for-the-badge&logo=windows11&logoColor=white" alt="Download Latest KinoLens (Setup.exe)" />
   </a>
 </p>
 
 <p>
-  <a href="https://github.com/NanChen042/VeyraMod/releases">📦 All Releases</a>
+  <a href="https://github.com/NanChen042/KinoLens/releases">📦 All Releases</a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="https://github.com/NanChen042/VeyraMod/issues">🐛 Issues</a>
+  <a href="https://github.com/NanChen042/KinoLens/issues">🐛 Issues</a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="README.md">🇨🇳 简体中文</a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
@@ -23,27 +23,32 @@
 </p>
 
 <p>
-  <b>Version: <code>2.2.6.2-mod</code></b> · Windows 11 x64 · DirectX 12 · NVIDIA &amp; AMD · Updated: <b>2026-12-21</b>
+  <b>Version: <code>2.2.6.3</code></b> · Windows 11 x64 · DirectX 12 · NVIDIA &amp; AMD · Updated: <b>2026-12-21</b>
 </p>
 
-<sub>Independent customized distribution · Built atop open-source Veyra &amp; LocalizationPlus</sub>
+<sub>Formerly <b>VeyraMod</b> · Independent brand built atop open-source Veyra &amp; LocalizationPlus</sub>
 
 </div>
+
+> [!NOTE]
+> **Rebrand & Open-Source Notice**: Formerly known as **`VeyraMod`**, this project is now officially renamed **`KinoLens`** as of **`v2.2.6.3`** (repository renamed to [`NanChen042/KinoLens`](https://github.com/NanChen042/KinoLens); the `-mod` suffix has been retired). **KinoLens** is an independent GPL-3.0 derivative built atop open-source [**Likely7/Veyra-NRVideo**](https://github.com/Likely7/Veyra-NRVideo) and [**liusihang/Veyra-LocalizationPlus**](https://github.com/liusihang/Veyra-LocalizationPlus) and is not affiliated with or endorsed by the upstream authors.
+>
+> **Seamless Migration for Existing Users**: Run `KinoLens-2.2.6.3-win64-Setup.exe` directly — the installer automatically detects `D:\Game\VeyraMod` (or `{localappdata}\Programs\VeyraMod`) and instantaneously migrates existing `runtime/`, `GameSub/`, and user profiles on the same drive without re-downloading.
 
 ---
 
 ## ⬇ Quick Download & Setup
 
 > [!TIP]
-> 👉 **[Click here to download the latest `VeyraMod-Setup.exe` (~85 MB, for both fresh installs & upgrades)](https://github.com/NanChen042/VeyraMod/releases/latest)** — Full installer defaulting to `D:\Game\VeyraMod` when `D:` exists; **upgrading in place automatically preserves your imported GPU runtimes, GameSub databases, and all preferences**.
+> 👉 **[Click here to download the latest `KinoLens-Setup.exe` (~85 MB, fresh installs & migrations)](https://github.com/NanChen042/KinoLens/releases/latest)** — Modern single-card installer defaulting to `D:\Game\KinoLens` when `D:` exists; **upgrading from `VeyraMod` or older `KinoLens` builds automatically migrates/preserves your imported GPU runtimes, GameSub databases, and preferences**.
 
 ### 1. Choose Installer Package
 
 | Package | Approx. Size | Best For |
 | --- | --- | --- |
-| **`VeyraMod-<ver>-win64-Setup.exe`** (Recommended) | ~85 MB | **First-time install & one-click upgrades**: creates Start Menu / Desktop shortcuts and **preserves existing `runtime/`, `GameSub/`, and settings** on in-place upgrade. |
-| **`VeyraMod-<ver>-win64-update-patch.zip`** | ~40 MB | **Fast delta patch** (optional): contains only the updated executable, QML UI, and shaders for portable folders. |
-| **`VeyraMod-<ver>-win64-portable.zip`** | ~110 MB | **Portable archive** (optional): extract anywhere writable and launch `veyra_qml_ui.exe`. |
+| **`KinoLens-<ver>-win64-Setup.exe`** (Recommended) | ~85 MB | **First-time install & seamless migration/upgrade**: modern single-card wizard; preserves `runtime/`, `GameSub/`, and settings automatically. |
+| **`KinoLens-<ver>-win64-update-patch.zip`** | ~40 MB | **Fast delta patch** (optional): contains only the updated executable, QML UI, and shaders for portable folders. |
+| **`KinoLens-<ver>-win64-portable.zip`** | ~110 MB | **Portable archive** (optional): extract anywhere writable and launch `veyra_qml_ui.exe`. |
 
 ---
 
@@ -64,20 +69,20 @@ Open-source CI builds exclude proprietary vendor GPU runtimes (`runtime/`) and t
   - *(Existing `2.2.5` runtime and RadioSub packs remain fully compatible without re-downloading. To add the 209 military radio lines from LocalizationPlus 2.2.5.2 onto an existing GameSub folder, see [`Veyra-LocalizationPlus v2.2.5.2`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/v2.2.5.2).)*
 
 #### Import Steps & Tips
-1. **One-click importer**: Open VeyraMod → **Settings → Components & Licenses → Import Folder…**, then select the extracted folder. VeyraMod automatically locates `runtime/` (including nested `app\runtime\`), `runtime_local/`, and `GameSub/`, runs `gamesub.prepare_resources`, and generates `GameSub/update-version.json`. After restarting, you can safely delete the temporary downloaded files.
-2. **Capture-card audio permission tip**: If capture-card video plays normally but GameSub reports no matchable PCM audio, enable Windows **Settings → Privacy & security → Microphone → Let desktop apps access your microphone** and restart VeyraMod.
-3. **In-app silent upgrades**: VeyraMod automatically checks `NanChen042/VeyraMod` for new 3- or 4-segment releases (e.g. `2.2.6.2-mod`), with progress bar, mirror fallback, SHA-256 verification, and silent upgrade preserving `runtime/` and `GameSub/`.
+1. **One-click importer**: Open KinoLens → **Settings → Components & Licenses → Import Folder…**, then select the extracted folder. KinoLens automatically locates `runtime/` (including nested `app\runtime\`), `runtime_local/`, and `GameSub/`, runs `gamesub.prepare_resources`, and generates `GameSub/update-version.json`. After restarting, you can safely delete the temporary downloaded files.
+2. **Capture-card audio permission tip**: If capture-card video plays normally but GameSub reports no matchable PCM audio, enable Windows **Settings → Privacy & security → Microphone → Let desktop apps access your microphone** and restart KinoLens.
+3. **Silent background auto-updates**: KinoLens automatically checks `NanChen042/KinoLens` for updates, silently downloads in the background (with HTTP `Range` auto-resume, mirror fallback, and full-file SHA-256 verification), and shows a calm **Restart Now** banner once ready while preserving `runtime/` and `GameSub/`.
 
 <details>
 <summary>Manual folder layout reference (optional)</summary>
 
 ```text
-D:\Game\VeyraMod\
+D:\Game\KinoLens\
 ├── veyra_qml_ui.exe        ← Main binary (upgraded cleanly; preferences preserved)
 ├── qml/
 ├── shaders/
-├── runtime/                ← Vendor GPU AI runtimes (preserved across upgrades)
-└── GameSub/                ← 4-database offline subtitle packs (preserved across upgrades)
+├── runtime/                ← Vendor GPU AI runtimes (preserved/migrated automatically)
+└── GameSub/                ← 4-database offline subtitle packs (preserved/migrated automatically)
 ```
 
 </details>
@@ -87,27 +92,27 @@ D:\Game\VeyraMod\
 ## Interface & Live HUD Showcase
 
 <p align="center">
-  <img src="docs/images/veyramod/home-light.png" alt="VeyraMod Home (Light Paper)" width="49%">
+  <img src="docs/images/veyramod/home-light.png" alt="KinoLens Home (Light Paper)" width="49%">
   &nbsp;
-  <img src="docs/images/veyramod/home-dusk.png" alt="VeyraMod Home (Dusk Indigo)" width="49%">
+  <img src="docs/images/veyramod/home-dusk.png" alt="KinoLens Home (Dusk Indigo)" width="49%">
 </p>
 
 <p align="center"><sub>Light Paper &amp; Dusk Indigo themes · Liquid Glass floating top dock · 6 global accent colors</sub></p>
 
 <p align="center">
-  <img src="docs/images/veyramod/gamesub-hud-showcase.png" alt="VeyraMod 2.2.5.2-mod GameSub HUD Showcase" width="100%">
+  <img src="docs/images/veyramod/gamesub-hud-showcase.png" alt="KinoLens GameSub HUD Showcase" width="100%">
 </p>
 
-<p align="center"><sub>VeyraMod custom GameSub HUD (rendered natively via built-in <code>Hud.qml</code>): obsidian-glass police intel card, dispatcher/air/military badges, and transparent warm-amber lyrics with live progress bar</sub></p>
+<p align="center"><sub>KinoLens custom GameSub HUD (rendered natively via built-in <code>Hud.qml</code>): obsidian-glass police intel card, dispatcher/air/military badges, and transparent warm-amber lyrics with live progress bar</sub></p>
 
 <p align="center">
-  <img src="docs/images/veyramod/pro-fg-light.png" alt="VeyraMod Professional Mode" width="100%">
+  <img src="docs/images/veyramod/pro-fg-light.png" alt="KinoLens Professional Mode" width="100%">
 </p>
 
 <p align="center"><sub>Professional workbench · Real-time telemetry &amp; frame pacing · 30fps console duplicate-frame detection &amp; FG Smooth</sub></p>
 
 <p align="center">
-  <img src="docs/images/veyramod/settings-look-light.png" alt="VeyraMod Settings & Appearance" width="100%">
+  <img src="docs/images/veyramod/settings-look-light.png" alt="KinoLens Settings & Appearance" width="100%">
 </p>
 
 <p align="center"><sub>Frameless Settings panel · Themes &amp; accent presets · Built-in component importer &amp; storage/cache tools</sub></p>
@@ -137,20 +142,34 @@ D:\Game\VeyraMod\
 
 ---
 
-## Highlights & Latest Update (`2.2.6.2-mod`)
+## Highlights & Latest Update (`2.2.6.3`)
 
-### VeyraMod Customizations
-- **Complete Brand & Data Isolation**: Isolated data, caches, screenshots, recordings, and startup registry keys (`%LOCALAPPDATA%\VeyraMod`, `runtime_local/user-data-veyramod`, `Pictures/VeyraMod`, `Videos/VeyraMod`).
-- **Refined Visuals & UX**: Titanium Cinema Lens app icon (`16–256px` vector-rendered), Liquid Glass top dock, frameless workbench, grayscale text antialiasing, 6 accent colors, window size memory, and storage/cache management.
-- **Built-In Refined GameSub HUD**: Prioritizes VeyraMod's custom lyrics and obsidian-glass police HUD so imported packs or plugin updates never overwrite your HUD look while preserving custom `GameSub/ui/hud-layout.json` files.
-- **Streamlined Sources**: Focuses on local video, capture cards, screen capture, Minimal/List/Nodes/Color/Export workflows without sponsor or external streaming clutter.
+### KinoLens Highlights
+- **Independent Brand & Isolated Data**: Stores data, caches, screenshots, recordings, and startup entries independently (`%LOCALAPPDATA%\KinoLens`, `runtime_local/user-data-kinolens`, `Pictures/KinoLens`, `Videos/KinoLens`) with automatic migration from legacy `VeyraMod`.
+- **Refined Visuals & UX**: Titanium Cinema Lens app icon (`16–256px` vector-rendered), modern single-card installer, Liquid Glass top dock, frameless workbench, grayscale text antialiasing, 6 accent colors, window size memory, and storage/cache management.
+- **Built-In Refined GameSub HUD**: Prioritizes KinoLens's custom lyrics and obsidian-glass police HUD so imported packs or plugin updates never overwrite your HUD look while preserving custom `GameSub/ui/hud-layout.json` files.
+- **Streamlined Sources**: Focuses on local video, capture cards, screen capture, IPTV / M3U8 playlists, Minimal/List/Color workflows without sponsor clutter.
 
-### Latest Update · `2.2.6.2-mod`
+### Latest Update · `2.2.6.3`
+- **Official Rebrand from `VeyraMod` to `KinoLens`**:
+  - Updated all visible branding, window titles, intros, About page, dialogs, CI artifacts, installer, default install path (`D:\Game\KinoLens`), and profile folder (`user-data-kinolens`), retiring the `-mod` version suffix;
+  - **Seamless Migration from `VeyraMod`**: The installer detects `D:\Game\VeyraMod` (or `{localappdata}\Programs\VeyraMod`) and instantaneously moves `runtime/`, `GameSub/`, and user profiles on the same drive; on startup the app migrates legacy settings and removes the old `VeyraMod` login-startup entry;
+  - **Full Upstream Attribution**: Prominent rename notice and credits to **Likely7** and **liusihang** across Home, About, installer footer, `NOTICE.md`, `THIRD_PARTY_NOTICES.md`, and bilingual READMEs.
+- **Modern Single-Card Windows Installer (Plan B)**:
+  - Replaced legacy Inno Setup wizard pages with a seamless `540×380` white card featuring the Titanium Cinema Lens icon, primary orange CTA, collapsible custom options drawer, and automatic upgrade/migration detection.
+- **Silent Background Auto-Update with HTTP `Range` Resume**:
+  - Automatically downloads verified updates in the background (toggleable under **Settings → About → Background auto-download updates**) with HTTP `Range` resume, live download speed, and a calm **Restart Now** banner.
+
+<details>
+<summary>Previous update · 2.2.6.2-mod</summary>
+
 - **In-App Auto-Updater Reliability Fixes**:
   - **Independent Hard Watchdog Timers**: Added an **8 s** hard `QTimer` deadline for checksum fetching (falling back to GitHub direct or skipping cleanly to installer download with PE header verification) and a **20 s** no-data stall watchdog for installer downloads, fixing permanent hangs on Qt 6.8.3 + Schannel proxy redirects;
   - **Isolated Download Connection Pool**: Uses a dedicated `downloadNetwork_` torn down and rebuilt with `clearConnectionCache` / `clearAccessCache` on retry, cancel, timeout, or fallback, disables HTTP/2 reuse (`Http2AllowedAttribute = false`), and adds a `downloadGeneration_` guard so cancelled/stale replies never interfere with retries;
   - **Lifecycle Diagnostics & Feedback**: Added `[auto-update]` diagnostic logs across the download lifecycle and a `VToast` notification when manual checks in **Settings → About** discover a new release.
-- *(Users on `2.2.5.3-mod` or earlier can upgrade directly to `2.2.6.2-mod` in place — it includes everything from `2.2.6.1-mod` while automatically preserving imported runtimes, GameSub databases, and preferences.)*
+- *(Users on `2.2.5.3-mod` or earlier can upgrade directly in place — includes everything from `2.2.6.1-mod` while automatically preserving imported runtimes, GameSub databases, and preferences.)*
+
+</details>
 
 <details>
 <summary>Previous update · 2.2.6.1-mod</summary>
@@ -256,8 +275,11 @@ flowchart TD
 
 ---
 
-## License & Acknowledgments
+## License & Original Author Acknowledgments
 
-- **VeyraMod** is an independent derivative work built atop open-source [**Likely7/Veyra-NRVideo**](https://github.com/Likely7/Veyra-NRVideo) (core D3D12 real-time GPU enhancement engine & Qt Quick framework) and [**liusihang/Veyra-LocalizationPlus**](https://github.com/liusihang/Veyra-LocalizationPlus) (GameSub 4-database audio fingerprinting & localization HUD), together with community PR fixes. It is **not affiliated with or endorsed by the upstream authors**.
+- **KinoLens (formerly VeyraMod)** is an independent derivative work built atop the following open-source projects — **sincere thanks to the original authors and contributors** (KinoLens is **not affiliated with or endorsed by the upstream authors**):
+  - [**Likely7/Veyra-NRVideo**](https://github.com/Likely7/Veyra-NRVideo) (**Likely7** and contributors) — core D3D12 real-time GPU enhancement engine, AI frame-generation pipeline, and Qt Quick framework;
+  - [**liusihang/Veyra-LocalizationPlus**](https://github.com/liusihang/Veyra-LocalizationPlus) (**liusihang / Richard Lew** and contributors) — GameSub 4-database audio fingerprinting & localization HUD;
+  - [**Phosphor Icons v2.1.1**](https://phosphoricons.com/) (MIT License) — UI vector icons.
 - Distributed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE), [NOTICE.md](NOTICE.md), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)), provided **AS IS with NO WARRANTY**.
 - Proprietary GPU runtimes and offline media databases are excluded from source; keep license and notice files intact when redistributing. Developer documentation starts at [docs/README.md](docs/README.md), [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

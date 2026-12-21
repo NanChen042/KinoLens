@@ -1,4 +1,4 @@
-"""Generate supersampled 24-bit BMP UI assets for VeyraMod's Inno Setup 6
+"""Generate supersampled 24-bit BMP UI assets for KinoLens's Inno Setup 6
 single-card modern installer (Plan B), plus a 3-panel visual preview PNG.
 
 Run:
@@ -14,10 +14,10 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 ICON_PATH = REPO_ROOT / "assets" / "veyra-app-icon.png"
 OUT_DIR = Path(__file__).resolve().parent / "assets"
 PREVIEW_PATH = Path(
-    r"C:\Users\11590\.gemini\antigravity\brain\63ca9e70-50a3-4052-a693-e58b5539136c\installer-card-preview.png"
+    r"C:\Users\11590\.gemini\antigravity\brain\63ca9e70-50a3-4052-a693-e58b5539136c\kinolens-installer-preview.png"
 )
 
-# Color tokens matching VeyraMod Light Paper + Brand Orange
+# Color tokens matching KinoLens Light Paper + Brand Orange
 BG_WHITE = (255, 255, 255)
 BG_DRAWER = (247, 248, 250)
 ACCENT = (255, 107, 44)          # #FF6B2C
@@ -191,52 +191,54 @@ def build_preview(hero: Image.Image, btn_p: Image.Image, btn_s: Image.Image, bad
         h_img = hero.resize((84, 84), Image.Resampling.LANCZOS)
         card.paste(h_img, ((cw - 84) // 2, y))
 
-    # Card 1: Collapsed Ready (540x368)
-    cw, ch1 = 540, 368
-    c1, d1 = make_card(cw, ch1, "1. Ready (Collapsed · Upgrade)")
-    paste_hero(c1, cw, 34)
-    draw_centered_text(d1, cw // 2, 138, "VeyraMod", f_title, TEXT_DARK)
-    draw_centered_text(d1, cw // 2, 166, "v2.2.6.2-mod", f_ver, TEXT_MUTED)
-    b_img = badge.resize((340, 28), Image.Resampling.LANCZOS)
-    c1.paste(b_img, ((cw - 340) // 2, 188))
-    draw_centered_text(d1, cw // 2, 202, "检测到已安装版本 · 自动保留运行库、四库字幕与个人设置", f_badge, TEXT_WARM)
+    # Card 1: Collapsed Ready (540x380)
+    cw, ch1 = 540, 380
+    c1, d1 = make_card(cw, ch1, "1. Ready (Collapsed · Migrate)")
+    paste_hero(c1, cw, 24)
+    draw_centered_text(d1, cw // 2, 128, "KinoLens", f_title, TEXT_DARK)
+    draw_centered_text(d1, cw // 2, 156, "v2.2.6.3", f_ver, TEXT_MUTED)
+    b_img = badge.resize((380, 28), Image.Resampling.LANCZOS)
+    c1.paste(b_img, ((cw - 380) // 2, 176))
+    draw_centered_text(d1, cw // 2, 190, "检测到原 VeyraMod · 将自动迁移运行库、四库字幕与个人设置", f_badge, TEXT_WARM)
     bp = btn_p.resize((224, 48), Image.Resampling.LANCZOS)
-    c1.paste(bp, ((cw - 224) // 2, 238))
-    draw_centered_text(d1, cw // 2, 260, "立即升级", f_btn, BG_WHITE)
-    draw_centered_text(d1, cw // 2, 314, "自定义安装选项  ∨", f_link, TEXT_MUTED)
-    draw_centered_text(d1, cw // 2, 338, "将升级至 D:\\Game\\VeyraMod", f_small, (156, 163, 175))
+    c1.paste(bp, ((cw - 224) // 2, 226))
+    draw_centered_text(d1, cw // 2, 248, "迁移并安装", f_btn, BG_WHITE)
+    draw_centered_text(d1, cw // 2, 304, "自定义安装选项  ∨", f_link, TEXT_MUTED)
+    draw_centered_text(d1, cw // 2, 328, "将安装至 D:\\Game\\KinoLens", f_small, (156, 163, 175))
+    draw_centered_text(d1, cw // 2, 355, "原 VeyraMod · 基于开源项目 Veyra (Likely7) 与 LocalizationPlus (GPL-3.0)", load_font(10), (156, 163, 175))
 
-    # Card 2: Expanded Custom Drawer (540x474)
-    ch2 = 474
+    # Card 2: Expanded Custom Drawer (540x486)
+    ch2 = 486
     c2, d2 = make_card(cw, ch2, "2. Ready (Expanded Drawer)")
-    paste_hero(c2, cw, 34)
-    draw_centered_text(d2, cw // 2, 138, "VeyraMod", f_title, TEXT_DARK)
-    draw_centered_text(d2, cw // 2, 166, "v2.2.6.2-mod", f_ver, TEXT_MUTED)
-    c2.paste(b_img, ((cw - 340) // 2, 188))
-    draw_centered_text(d2, cw // 2, 202, "检测到已安装版本 · 自动保留运行库、四库字幕与个人设置", f_badge, TEXT_WARM)
-    c2.paste(bp, ((cw - 224) // 2, 238))
-    draw_centered_text(d2, cw // 2, 260, "立即升级", f_btn, BG_WHITE)
-    draw_centered_text(d2, cw // 2, 314, "收起安装选项  ∧", f_link, ACCENT)
-    draw_centered_text(d2, cw // 2, 338, "将升级至 D:\\Game\\VeyraMod", f_small, (156, 163, 175))
-    d2.rectangle((0, 368, cw, ch2), fill=BG_DRAWER)
-    d2.line((0, 368, cw, 368), fill=DIVIDER, width=1)
-    d2.text((34, 386), "安装位置", font=f_label, fill=TEXT_DARK)
-    d2.rounded_rectangle((100, 380, 418, 412), radius=6, fill=BG_WHITE, outline=BORDER_LIGHT, width=1)
-    d2.text((112, 388), "D:\\Game\\VeyraMod", font=f_label, fill=TEXT_DARK)
+    paste_hero(c2, cw, 24)
+    draw_centered_text(d2, cw // 2, 128, "KinoLens", f_title, TEXT_DARK)
+    draw_centered_text(d2, cw // 2, 156, "v2.2.6.3", f_ver, TEXT_MUTED)
+    c2.paste(b_img, ((cw - 380) // 2, 176))
+    draw_centered_text(d2, cw // 2, 190, "检测到原 VeyraMod · 将自动迁移运行库、四库字幕与个人设置", f_badge, TEXT_WARM)
+    c2.paste(bp, ((cw - 224) // 2, 226))
+    draw_centered_text(d2, cw // 2, 248, "迁移并安装", f_btn, BG_WHITE)
+    draw_centered_text(d2, cw // 2, 304, "收起安装选项  ∧", f_link, ACCENT)
+    draw_centered_text(d2, cw // 2, 328, "将安装至 D:\\Game\\KinoLens", f_small, (156, 163, 175))
+    draw_centered_text(d2, cw // 2, 355, "原 VeyraMod · 基于开源项目 Veyra (Likely7) 与 LocalizationPlus (GPL-3.0)", load_font(10), (156, 163, 175))
+    d2.rectangle((0, ch1, cw, ch2), fill=BG_DRAWER)
+    d2.line((0, ch1, cw, ch1), fill=DIVIDER, width=1)
+    d2.text((34, ch1 + 18), "安装位置", font=f_label, fill=TEXT_DARK)
+    d2.rounded_rectangle((100, ch1 + 12, 418, ch1 + 44), radius=6, fill=BG_WHITE, outline=BORDER_LIGHT, width=1)
+    d2.text((112, ch1 + 20), "D:\\Game\\KinoLens", font=f_label, fill=TEXT_DARK)
     bs = btn_s.resize((82, 32), Image.Resampling.LANCZOS)
-    c2.paste(bs, (426, 380))
-    draw_centered_text(d2, 467, 396, "浏览…", f_label, TEXT_DARK)
+    c2.paste(bs, (426, ch1 + 12))
+    draw_centered_text(d2, 467, ch1 + 28, "浏览…", f_label, TEXT_DARK)
     # Checkboxes
-    d2.rounded_rectangle((100, 428, 114, 442), radius=3, fill=ACCENT)
-    d2.text((122, 427), "创建桌面快捷方式", font=f_label, fill=TEXT_DARK)
-    d2.rounded_rectangle((286, 428, 300, 442), radius=3, fill=ACCENT)
-    d2.text((308, 427), "安装完成后启动 VeyraMod", font=f_label, fill=TEXT_DARK)
+    d2.rounded_rectangle((100, ch1 + 60, 114, ch1 + 74), radius=3, fill=ACCENT)
+    d2.text((122, ch1 + 59), "创建桌面快捷方式", font=f_label, fill=TEXT_DARK)
+    d2.rounded_rectangle((286, ch1 + 60, 300, ch1 + 74), radius=3, fill=ACCENT)
+    d2.text((308, ch1 + 59), "安装完成后启动 KinoLens", font=f_label, fill=TEXT_DARK)
 
-    # Card 3: Installing Progress (540x368)
+    # Card 3: Installing Progress (540x380)
     c3, d3 = make_card(cw, ch1, "3. Installing Progress")
-    paste_hero(c3, cw, 56)
-    draw_centered_text(d3, cw // 2, 168, "正在升级 VeyraMod…", load_font(19, bold=True), TEXT_DARK)
-    draw_centered_text(d3, cw // 2, 200, "正在替换主程序与着色器，自动保留运行库与字幕库", f_label, TEXT_MUTED)
+    paste_hero(c3, cw, 54)
+    draw_centered_text(d3, cw // 2, 166, "正在迁移并安装 KinoLens…", load_font(19, bold=True), TEXT_DARK)
+    draw_centered_text(d3, cw // 2, 198, "正在写入新程序，完成后将自动迁移原 VeyraMod 运行库与字幕", f_label, TEXT_MUTED)
     tr = track.resize((380, 8), Image.Resampling.LANCZOS)
     fl = fill.resize((380, 8), Image.Resampling.LANCZOS).crop((0, 0, int(380 * 0.64), 8))
     c3.paste(tr, ((cw - 380) // 2, 244))
@@ -269,7 +271,7 @@ def build_preview(hero: Image.Image, btn_p: Image.Image, btn_s: Image.Image, bad
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    print(f"Rendering VeyraMod installer assets from {ICON_PATH} ...")
+    print(f"Rendering KinoLens installer assets from {ICON_PATH} ...")
     hero = make_hero_logo()
     btn_p = make_btn_primary()
     btn_s = make_btn_secondary()

@@ -4,7 +4,7 @@
 
 ## Phosphor Icons (MIT)
 
-VeyraMod's UI vector icons (`qml/Veyra/IconData.js`) use [Phosphor Icons v2.1.1](https://phosphoricons.com/) (`@phosphor-icons/core`, MIT License, Copyright (c) 2020 Phosphor Icons).
+KinoLens (formerly VeyraMod)'s UI vector icons (`qml/Veyra/IconData.js`) use [Phosphor Icons v2.1.1](https://phosphoricons.com/) (`@phosphor-icons/core`, MIT License, Copyright (c) 2020 Phosphor Icons).
 
 ## Audio fingerprints and localization HUD for optional game/radio subtitles
 The optional GameSub subtitle/HUD integration builds upon the upstream open-source project

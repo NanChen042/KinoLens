@@ -259,11 +259,11 @@ Item {
         visible: opacity > 0.01
     }
 
-    // "VeyraMod" wordmark gliding straight into HomePage's title
+    // "KinoLens" wordmark gliding straight into HomePage's title
     Text {
         x: intro.titleX + (intro.titleTarget.width - width) / 2
         y: intro.titleY
-        text: "VeyraMod"
+        text: "KinoLens"
         color: "#F3F3F5"
         font.family: Theme.fontUi
         font.pixelSize: Theme.fsH1

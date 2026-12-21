@@ -690,7 +690,7 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
         LocalFree(args);
     }
     auto legacyDirectory = veyra::runtime::userDataDirectory();
-    auto dataDirectory = legacyDirectory / L"user-data-veyramod";
+    auto dataDirectory = legacyDirectory / L"user-data-kinolens";
     bool explicitDataDirectory = false, obsGameCaptureArg = false, overlayCompatRestart = false, hasExitAfter = false;
     QString cliIpcName, cliSubtitlePath;
     double cliStartPositionSec = -1.0;
@@ -721,6 +721,15 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
         }
     }
     const QString ipcPipeName = ui::LocalIpcServer::resolvePipeName(cliIpcName);
+    if (!explicitDataDirectory) {
+        std::error_code migEc;
+        const auto oldProfile = legacyDirectory / L"user-data-veyramod";
+        if (!std::filesystem::exists(dataDirectory, migEc) && std::filesystem::exists(oldProfile, migEc)) {
+            std::filesystem::create_directories(dataDirectory, migEc);
+            std::filesystem::copy(oldProfile, dataDirectory,
+                std::filesystem::copy_options::recursive | std::filesystem::copy_options::skip_existing, migEc);
+        }
+    }
     if (!updateProbe) {
         const auto rawTarget = instance::launchTarget(launchArgs);
         if (!rawTarget.empty()) {
@@ -992,9 +1001,9 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
     };
     static NoKeyMenuFilter noKeyMenu;
     app.installNativeEventFilter(&noKeyMenu);
-    app.setApplicationName(QStringLiteral("VeyraMod"));
-    app.setOrganizationName(QStringLiteral("VeyraMod"));
-    veyra::log::info("app", "VeyraMod QML session started");
+    app.setApplicationName(QStringLiteral("KinoLens"));
+    app.setOrganizationName(QStringLiteral("KinoLens"));
+    veyra::log::info("app", "KinoLens QML session started");
     logStartupStage(startupOrigin, "qapplication-ready");
 
     engine::EngineController controller;
@@ -1056,7 +1065,7 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
         }
         ui::GameSubUpdates::applyAtStartup(gameSubRootFs);
         // Official RadioSub ships compressed GameSub/.distribution/*.zst +
-        // prepare-needed.txt; VeyraMod launches veyra_qml_ui.exe directly without
+        // prepare-needed.txt; KinoLens launches veyra_qml_ui.exe directly without
         // Veyra.exe, so unpack GameSub resources automatically on first launch.
         {
             const QDir gsDir(QString::fromStdWString(gameSubRootFs.wstring()));
@@ -1154,7 +1163,7 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
                 wchar_t progData[32768]{};
                 const DWORD n = GetEnvironmentVariableW(L"ProgramData", progData, 32768);
                 if (n > 0 && n < 32768) {
-                    const QString fallbackRoot = QString::fromWCharArray(progData, int(n)) + QStringLiteral("\\VeyraMod\\qmlcache");
+                    const QString fallbackRoot = QString::fromWCharArray(progData, int(n)) + QStringLiteral("\\KinoLens\\qmlcache");
                     const QString fallbackDir = QDir(fallbackRoot).filePath(QStringLiteral("qmlcache-") + cache.digest);
                     local = tryAnsiPath(fallbackDir);
                     if (!local.isEmpty()) activeRoot = fallbackRoot;

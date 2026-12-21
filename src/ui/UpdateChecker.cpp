@@ -120,7 +120,7 @@ void UpdateChecker::check(bool manual) {
     manual_ = manual;
     const QUrl target = endpoint_ == veyra::portable::releaseApiUrl() ? veyra::portable::releaseApiUrl(route_) : endpoint_;
     if (!target.isValid() || target.isEmpty()) {
-        if (manual_) emit notice(tr("当前 VeyraMod 定制版未配置更新仓库，已禁用在线更新"), false);
+        if (manual_) emit notice(tr("当前 KinoLens 未配置更新仓库，已禁用在线更新"), false);
         emit completed(QStringLiteral("disabled"));
         return;
     }
@@ -133,7 +133,7 @@ void UpdateChecker::request(const QUrl& url) {
     body_.clear(); failure_.clear();
     QNetworkRequest request(url);
     request.setRawHeader("Accept", "application/vnd.github+json");
-    request.setRawHeader("User-Agent", "VeyraMod-Update-Check");
+    request.setRawHeader("User-Agent", "KinoLens-Update-Check");
     request.setRawHeader("X-GitHub-Api-Version", "2022-11-28");
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, usingMirror_
         ? QNetworkRequest::ManualRedirectPolicy : QNetworkRequest::NoLessSafeRedirectPolicy);
@@ -202,7 +202,8 @@ void UpdateChecker::finish() {
                     && dlUrl.host() == QStringLiteral("github.com")
                     && dlUrl.path().startsWith(expectedPrefix);
                 if (!trustedAsset) continue;
-                if (name.startsWith(QStringLiteral("VeyraMod-"), Qt::CaseInsensitive)
+                if ((name.startsWith(QStringLiteral("KinoLens-"), Qt::CaseInsensitive)
+                     || name.startsWith(QStringLiteral("VeyraMod-"), Qt::CaseInsensitive))
                     && name.endsWith(QStringLiteral("-win64-Setup.exe"), Qt::CaseInsensitive)) {
                     installerName_ = name;
                     installerUrl_ = dlUrl;
@@ -367,7 +368,7 @@ bool UpdateChecker::verifyLocalInstaller(const QString& path, const QString& exp
 bool UpdateChecker::checkCachedReadyInstaller() {
     if (!installerAvailable()) return false;
     const QString tempBase = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
-    const QString updateDir = QDir(tempBase).filePath(QStringLiteral("VeyraMod-Updates"));
+    const QString updateDir = QDir(tempBase).filePath(QStringLiteral("KinoLens-Updates"));
     const QString finalPath = QDir(updateDir).filePath(installerName_);
     const QString sidecarPath = finalPath + QStringLiteral(".sha256");
     if (!QFileInfo::exists(finalPath)) return false;
@@ -400,7 +401,7 @@ void UpdateChecker::beginDownload(bool silentBackground) {
         }
     }
     const QString tempBase = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
-    const QString updateDir = QDir(tempBase).filePath(QStringLiteral("VeyraMod-Updates"));
+    const QString updateDir = QDir(tempBase).filePath(QStringLiteral("KinoLens-Updates"));
     if (!QDir().mkpath(updateDir)) {
         if (!silentBackground) emit notice(tr("无法创建临时更新目录，请检查磁盘权限"), true);
         return;
@@ -459,7 +460,7 @@ void UpdateChecker::fetchChecksums(veyra::portable::DownloadRoute route) {
     emit downloadChanged();
     const QUrl target = applyDownloadRoute(checksumsUrl_, route);
     QNetworkRequest req(target);
-    req.setRawHeader("User-Agent", "VeyraMod-Auto-Updater");
+    req.setRawHeader("User-Agent", "KinoLens-Auto-Updater");
     req.setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
     req.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
     req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
@@ -563,7 +564,7 @@ void UpdateChecker::startInstallerDownload(veyra::portable::DownloadRoute route,
 
     const QUrl target = applyDownloadRoute(installerUrl_, route);
     QNetworkRequest req(target);
-    req.setRawHeader("User-Agent", "VeyraMod-Auto-Updater");
+    req.setRawHeader("User-Agent", "KinoLens-Auto-Updater");
     req.setRawHeader("Accept-Encoding", "identity");
     if (existingSize > 0) {
         req.setRawHeader("Range", QByteArray("bytes=") + QByteArray::number(existingSize) + "-");

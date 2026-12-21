@@ -13,11 +13,11 @@ BEGIN
  BEGIN
   BLOCK "040904B0"
   BEGIN
-   VALUE "CompanyName", "VeyraMod Contributors"
+   VALUE "CompanyName", "KinoLens Contributors"
    VALUE "FileDescription", "@VEYRA_RESOURCE_DESCRIPTION@"
    VALUE "FileVersion", "@VEYRA_DISPLAY_VERSION@"
    VALUE "InternalName", "@VEYRA_RESOURCE_INTERNAL_NAME@"
-   VALUE "ProductName", "VeyraMod"
+   VALUE "ProductName", "KinoLens"
    VALUE "ProductVersion", "@VEYRA_DISPLAY_VERSION@"
    VALUE "OriginalFilename", "@VEYRA_RESOURCE_FILENAME@"
    VALUE "LegalCopyright", "Modified from Veyra (Likely7 & contributors). GPL-3.0."

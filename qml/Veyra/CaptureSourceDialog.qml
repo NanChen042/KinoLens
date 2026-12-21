@@ -180,7 +180,7 @@ DialogLayer {
 
     DialogGroup {
         objectName: "controller-panel-capture-summary"
-        visible: false // Streaming controller bar hidden in VeyraMod
+        visible: false // Streaming controller bar hidden in KinoLens
         RowLayout {
             Layout.fillWidth: true
             spacing: 8

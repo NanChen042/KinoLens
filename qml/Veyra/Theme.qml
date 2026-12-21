@@ -14,10 +14,10 @@ import QtCore
 QtObject {
     id: themeRoot
 
-    // Persistent QML-side store so new VeyraMod UI preferences (6 accents, meters state,
+    // Persistent QML-side store so new KinoLens UI preferences (6 accents, meters state,
     // and last window screen position) work immediately and persist across restarts.
     property Settings modStore: Settings {
-        category: "VeyraModUi"
+        category: "KinoLensUi"
         property alias accentName: themeRoot.accentName
         property bool proMetersExpanded: false
         property bool hasWindowPos: false
@@ -31,7 +31,7 @@ QtObject {
             veyra.setPreference("accent", id)
     }
     // --- palette ------------------------------------------------------------
-    // VeyraMod defaults to Dusk twilight ("dusk") with selectable accent themes.
+    // KinoLens defaults to Dusk twilight ("dusk") with selectable accent themes.
     property string paletteName: "dusk"
     readonly property bool light: paletteName === "light"
     readonly property bool dusk: paletteName === "dusk"

@@ -1,21 +1,21 @@
 <div align="center">
 
-<img src="assets/veyra-app-icon.png" alt="VeyraMod Logo" width="112" />
+<img src="assets/veyra-app-icon.png" alt="KinoLens Logo" width="112" />
 
-# VeyraMod
+# KinoLens
 
 **Windows 实时 GPU 视频画质增强 · AI 补帧 · 离线游戏字幕 HUD**
 
 <p>
-  <a href="https://github.com/NanChen042/VeyraMod/releases/latest">
-    <img src="https://img.shields.io/badge/%E2%AC%87_%E7%AB%8B%E5%8D%B3%E4%B8%8B%E8%BD%BD_VeyraMod_%E6%9C%80%E6%96%B0%E5%AE%89%E8%A3%85%E7%89%88_(Setup.exe)-FF6B2C?style=for-the-badge&logo=windows11&logoColor=white" alt="立即下载 VeyraMod 最新安装版 (Setup.exe)" />
+  <a href="https://github.com/NanChen042/KinoLens/releases/latest">
+    <img src="https://img.shields.io/badge/%E2%AC%87_%E7%AB%8B%E5%8D%B3%E4%B8%8B%E8%BD%BD_KinoLens_%E6%9C%80%E6%96%B0%E5%AE%89%E8%A3%85%E7%89%88_(Setup.exe)-FF6B2C?style=for-the-badge&logo=windows11&logoColor=white" alt="立即下载 KinoLens 最新安装版 (Setup.exe)" />
   </a>
 </p>
 
 <p>
-  <a href="https://github.com/NanChen042/VeyraMod/releases">📦 全部历史版本 (Releases)</a>
+  <a href="https://github.com/NanChen042/KinoLens/releases">📦 全部历史版本 (Releases)</a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="https://github.com/NanChen042/VeyraMod/issues">🐛 问题反馈 (Issues)</a>
+  <a href="https://github.com/NanChen042/KinoLens/issues">🐛 问题反馈 (Issues)</a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="README_EN.md">🌐 English</a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
@@ -23,27 +23,32 @@
 </p>
 
 <p>
-  <b>当前版本：<code>2.2.6.2-mod</code></b> · Windows 11 x64 · DirectX 12 · NVIDIA &amp; AMD · 更新日期：<b>2026-12-21</b>
+  <b>当前版本：<code>2.2.6.3</code></b> · Windows 11 x64 · DirectX 12 · NVIDIA &amp; AMD · 更新日期：<b>2026-12-21</b>
 </p>
 
-<sub>独立定制发行版 · 基于开源项目 Veyra 与 LocalizationPlus 深度整合与重构</sub>
+<sub>原 <b>VeyraMod</b>，现正式更名为独立品牌 <b>KinoLens</b> · 基于开源项目 Veyra 与 LocalizationPlus 修改整合</sub>
 
 </div>
+
+> [!NOTE]
+> **品牌更名与开源声明**：本项目原名为 **`VeyraMod`**，自 **`v2.2.6.3`** 起正式更名为独立品牌 **`KinoLens`**（仓库同步更名为 [`NanChen042/KinoLens`](https://github.com/NanChen042/KinoLens)，不再使用 `-mod` 后缀）。本项目基于原作者 **Likely7**（[`Likely7/Veyra-NRVideo`](https://github.com/Likely7/Veyra-NRVideo)）与 **liusihang**（[`liusihang/Veyra-LocalizationPlus`](https://github.com/liusihang/Veyra-LocalizationPlus)）的开源代码修改整合，严格遵循 **GNU GPL v3.0** 协议，与原作者无官方隶属关系。
+>
+> **老用户无缝迁移**：直接下载并运行 `KinoLens-2.2.6.3-win64-Setup.exe`，安装器会自动检测本机原 `D:\Game\VeyraMod`（或 `{localappdata}\Programs\VeyraMod`）并在同盘内秒级迁移已导入的 `runtime/`、`GameSub/` 与全部个人配置，**无需重新下载 3 GB 运行库与四库字幕**。
 
 ---
 
 ## ⬇ 快速下载与上手
 
 > [!TIP]
-> 👉 **[点这里前往最新 Release 下载 `VeyraMod-Setup.exe`（约 85 MB，新装 / 升级通用）](https://github.com/NanChen042/VeyraMod/releases/latest)** — 全中文安装向导，有 D 盘默认装到 `D:\Game\VeyraMod`；**老用户升级也直接双击覆盖安装，自动保留已导入的运行库、四库字幕与全部个人配置**。
+> 👉 **[点这里前往最新 Release 下载 `KinoLens-Setup.exe`（约 85 MB，新装 / 迁移升级通用）](https://github.com/NanChen042/KinoLens/releases/latest)** — 现代单卡片中文安装向导，有 D 盘默认装到 `D:\Game\KinoLens`；**从原 `VeyraMod` 或旧版 `KinoLens` 升级时直接双击运行，自动迁移/保留已导入的运行库、四库字幕与全部个人配置**。
 
 ### 第一步：选择安装包格式
 
 | 文件名 | 约大小 | 适用人群与说明 |
 | --- | --- | --- |
-| **`VeyraMod-<版本>-win64-Setup.exe`**（**主推**） | ~85 MB | **新装与覆盖升级首选**：全中文向导，自动创建桌面/开始菜单快捷方式；覆盖升级自动保留 `runtime/`、`GameSub/` 与个人配置，省去手动解压。 |
-| **`VeyraMod-<版本>-win64-update-patch.zip`** | ~40 MB | **便携版增量补丁**（可选）：仅含主程序、QML 与着色器，适合习惯手动覆盖的便携目录用户。 |
-| **`VeyraMod-<版本>-win64-portable.zip`** | ~110 MB | **免安装便携完整包**（可选）：解压到任意可写目录，运行 `veyra_qml_ui.exe` 即可。 |
+| **`KinoLens-<版本>-win64-Setup.exe`**（**主推**） | ~85 MB | **新装与覆盖升级首选**：现代单卡片中文向导，自动创建桌面/开始菜单快捷方式；升级与原 VeyraMod 迁移均自动保留 `runtime/`、`GameSub/` 与个人配置。 |
+| **`KinoLens-<版本>-win64-update-patch.zip`** | ~40 MB | **便携版增量补丁**（可选）：仅含主程序、QML 与着色器，适合习惯手动覆盖的便携目录用户。 |
+| **`KinoLens-<版本>-win64-portable.zip`** | ~110 MB | **免安装便携完整包**（可选）：解压到任意可写目录，运行 `veyra_qml_ui.exe` 即可。 |
 
 ---
 
@@ -64,20 +69,20 @@
   - *（已导入 `2.2.5` 运行库或四库包的老用户可直接复用，无需重复下载；若需补充新增军方语音，也可前往 [`Veyra-LocalizationPlus v2.2.5.2`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/v2.2.5.2) 获取 64 MB 增量升级包。）*
 
 #### 导入方法与避坑提示
-1. **一键自动导入**：打开 VeyraMod → **设置 → 组件与许可 → 选择目录导入…**，选中刚刚解压好的文件夹。软件会自动识别内部的 `runtime/`（含 `app\runtime\`）、`runtime_local/` 与 `GameSub/`，自动执行 `prepare_resources` 解包并补齐 `update-version.json`，重启后即可删除临时下载压缩包释放磁盘空间。
+1. **一键自动导入**：打开 KinoLens → **设置 → 组件与许可 → 选择目录导入…**，选中刚刚解压好的文件夹。软件会自动识别内部的 `runtime/`（含 `app\runtime\`）、`runtime_local/` 与 `GameSub/`，自动执行 `prepare_resources` 解包并补齐 `update-version.json`，重启后即可删除临时下载压缩包释放磁盘空间。
 2. **采集卡四库字幕权限提示**：若采集卡画面正常但四库字幕提示「当前片源没有可匹配的 PCM 音频」，请打开 Windows **设置 → 隐私和安全性 → 麦克风**，开启「**允许桌面应用访问你的麦克风**」后重启软件即可（Windows 将采集卡音频归类为录音设备）。
-3. **后续软件内一键升级**：VeyraMod 启动后自动检查本仓库新版本，支持 3/4 段版本号（如 `2.2.6.2-mod`），检测到更新后可在顶部提示条或 **设置 → 关于** 一键自动下载安装（支持镜像回退与 SHA-256 校验，升级后永久保留已导入的 `runtime/` 与 `GameSub/`）。
+3. **后台静默自动更新**：KinoLens 启动后自动检查 `NanChen042/KinoLens` 新版本，默认在后台静默下载（支持 HTTP `Range` 断点续传、镜像回退与全文件 SHA-256 校验），下载就绪后顶部常驻提示 **「立即重启」**，一键静默覆盖升级并永久保留已导入的 `runtime/` 与 `GameSub/`。
 
 <details>
 <summary>查看手动目录结构对照（仅手动拷贝用户需要）</summary>
 
 ```text
-D:\Game\VeyraMod\
+D:\Game\KinoLens\
 ├── veyra_qml_ui.exe        ← 主程序（升级仅替换主程序、qml、shaders 与依赖 DLL）
 ├── qml/
 ├── shaders/
-├── runtime/                ← 显卡 AI 运行库（升级自动保留）
-└── GameSub/                ← 四库离线语音字幕库（升级自动保留）
+├── runtime/                ← 显卡 AI 运行库（升级/迁移自动保留）
+└── GameSub/                ← 四库离线语音字幕库（升级/迁移自动保留）
 ```
 
 </details>
@@ -87,27 +92,27 @@ D:\Game\VeyraMod\
 ## 界面预览与实机效果
 
 <p align="center">
-  <img src="docs/images/veyramod/home-light.png" alt="VeyraMod 首页（浅色纸白主题）" width="49%">
+  <img src="docs/images/veyramod/home-light.png" alt="KinoLens 首页（浅色纸白主题）" width="49%">
   &nbsp;
-  <img src="docs/images/veyramod/home-dusk.png" alt="VeyraMod 首页（日落深靛紫主题）" width="49%">
+  <img src="docs/images/veyramod/home-dusk.png" alt="KinoLens 首页（日落深靛紫主题）" width="49%">
 </p>
 
 <p align="center"><sub>浅色纸白与日落双主题首页 · Liquid Glass 悬浮顶栏 · 6 组全局强调色实时切换</sub></p>
 
 <p align="center">
-  <img src="docs/images/veyramod/gamesub-hud-showcase.png" alt="VeyraMod 2.2.5.2-mod 四库字幕 HUD 实机渲染" width="100%">
+  <img src="docs/images/veyramod/gamesub-hud-showcase.png" alt="KinoLens 四库字幕 HUD 实机渲染" width="100%">
 </p>
 
-<p align="center"><sub>VeyraMod 定制四库字幕 HUD（内置 <code>Hud.qml</code> 原生渲染）：深色毛玻璃警情面板 · 调度/空中/军方徽章 · 透明暖色动态歌词与进度条</sub></p>
+<p align="center"><sub>KinoLens 定制四库字幕 HUD（内置 <code>Hud.qml</code> 原生渲染）：深色毛玻璃警情面板 · 调度/空中/军方徽章 · 透明暖色动态歌词与进度条</sub></p>
 
 <p align="center">
-  <img src="docs/images/veyramod/pro-fg-light.png" alt="VeyraMod 专业模式（实时播放、补帧与去除重复帧）" width="100%">
+  <img src="docs/images/veyramod/pro-fg-light.png" alt="KinoLens 专业模式（实时播放、补帧与去除重复帧）" width="100%">
 </p>
 
 <p align="center"><sub>专业模式工作台 · 实时帧率与上屏遥测 · 外置「识别 30 帧主机游戏（去除重复帧）」与补帧丝滑控制</sub></p>
 
 <p align="center">
-  <img src="docs/images/veyramod/settings-look-light.png" alt="VeyraMod 设置与外观定制" width="100%">
+  <img src="docs/images/veyramod/settings-look-light.png" alt="KinoLens 设置与外观定制" width="100%">
 </p>
 
 <p align="center"><sub>无边框设置面板 · 界面配色与主题强调色 · 一键导入组件与「存储统计 / 清理缓存 / 恢复出厂」</sub></p>
@@ -139,18 +144,32 @@ D:\Game\VeyraMod\
 
 ## 核心特性与最新更新
 
-### VeyraMod 专属定制
-- **品牌与数据完全隔离**：全部数据、缓存、截图、录制与开机自启键均与其它版本隔离（`%LOCALAPPDATA%\VeyraMod`、`runtime_local/user-data-veyramod`、`Pictures/VeyraMod`、`Videos/VeyraMod`），支持并存。
-- **全新视觉与交互打磨**：钛金属光学镜头图标（全 `16–256px` 矢量导出）、Liquid Glass 悬浮顶栏、无边框专业工作台、灰度抗锯齿字体、6 组主题强调色、窗口尺寸记忆与「存储统计 / 清理缓存 / 恢复出厂设置」。
-- **内置定制 GameSub HUD**：优先使用 VeyraMod 内置精修歌词与毛玻璃警频 HUD，导入或更新离线字幕包不会覆盖自定义样式，同时完全兼容用户放入 `GameSub/ui/hud-layout.json` 的自定义布局。
-- **聚焦常用片源**：保留本地视频、采集卡、屏幕捕获、极简 / 专业列表 / 节点 / 调色 / 导出全管线，精简冗余串流、赞助与推广入口。
+### KinoLens 专属特性
+- **品牌独立与数据隔离**：全部数据、缓存、截图、录制与开机自启键均独立存储（`%LOCALAPPDATA%\KinoLens`、`runtime_local/user-data-kinolens`、`Pictures/KinoLens`、`Videos/KinoLens`），并自动平滑迁移原 `VeyraMod` 配置与媒体库。
+- **全新视觉与交互打磨**：钛金属光学镜头图标（全 `16–256px` 矢量导出）、现代单卡片中文安装向导、Liquid Glass 悬浮顶栏、无边框专业工作台、灰度抗锯齿字体、6 组主题强调色、窗口尺寸记忆与「存储统计 / 清理缓存 / 恢复出厂设置」。
+- **内置定制 GameSub HUD**：优先使用 KinoLens 内置精修歌词与毛玻璃警频 HUD，导入或更新离线字幕包不会覆盖自定义样式，同时完全兼容用户放入 `GameSub/ui/hud-layout.json` 的自定义布局。
+- **聚焦常用片源**：保留本地视频、采集卡、屏幕捕获、IPTV / M3U8 列表切台、极简 / 专业列表 / 调色全管线，精简冗余推广与赞助入口。
 
-### 最新更新 · `2.2.6.2-mod`
+### 最新更新 · `2.2.6.3`
+- **正式更名为独立品牌 `KinoLens`（原 `VeyraMod`）**：
+  - 全面更新窗口标题、开场动画、主页、关于页、弹窗、CI 构建产物、安装包、默认安装路径（`D:\Game\KinoLens`）与用户数据目录（`user-data-kinolens`），版本号去掉 `-mod` 后缀；
+  - **原 `VeyraMod` 老用户无缝迁移**：安装器自动检测本机 `D:\Game\VeyraMod`（或 `{localappdata}\Programs\VeyraMod`）并同盘秒级迁移 `runtime/`、`GameSub/` 与个人配置；主程序启动时亦自动迁移旧配置并清理旧 `VeyraMod` 开机自启项；
+  - **完整保留原作者致谢**：首页、关于页、安装器底部、`NOTICE.md`、`THIRD_PARTY_NOTICES.md` 与中英文 `README` 均明确标注原名 `VeyraMod` 及上游开源作者 **Likely7** 与 **liusihang**。
+- **全新现代极简单卡片安装包（方案 B）**：
+  - 移除旧版默认光盘盒图标与多页向导，改为无缝纯白标题栏 `540×380` 居中大卡片（钛金属镜头图标 + 橙色主按钮 + 可折叠「自定义安装选项 ∨」抽屉 + 自动检测升级/迁移提示）。
+- **静默后台自动更新 + 断流自动续传**：
+  - 启动检测到新版本后默认在后台静默下载并校验（可在 **设置 → 关于 → 后台自动下载更新** 开关控制），新增 **HTTP `Range` 自动断点续传** 与实时网速显示，就绪后顶部常驻提示 **「立即重启」**，一键静默覆盖并自动重启。
+
+<details>
+<summary>查看历史版本更新 · 2.2.6.2-mod</summary>
+
 - **软件内自动更新可靠性彻底修复**：
   - **独立硬超时看门狗**：为校验清单获取新增 **8 秒**独立 `QTimer` 硬超时（镜像超时自动切回 GitHub 直连，直连超时自动跳过清单进入安装包下载并保留 PE 头校验），为安装包下载新增 **20 秒无数据**看门狗（每收到数据自动续期），解决 Qt 6.8.3 + Schannel 经代理重定向时永久卡死在「正在获取校验清单…」的问题；
   - **隔离下载连接池，修复取消后重下无效**：更新下载改用独立 `downloadNetwork_`，每次重下、取消、超时或镜像回退都会清理连接/访问缓存并重建实例，关闭 HTTP/2 复用（`Http2AllowedAttribute = false`）并加入 `downloadGeneration_` 世代保护，彻底避免复用被中止的异常通道；
   - **完整诊断日志与检查反馈**：补全 `[auto-update]` 全生命周期日志；手动在「设置 → 关于」点「检查」发现新版本时新增 `VToast` 提示反馈。
 - *（从 `2.2.5.3-mod` 及更早版本直接覆盖升级即可，已完整包含 `2.2.6.1-mod` 融合的上游 Veyra `v2.2.6`、LocalizationPlus `v2.2.6.1` 警情修复与启动音乐等全部功能，自动保留已导入运行库、四库字幕与个人设置。）*
+
+</details>
 
 <details>
 <summary>查看历史版本更新 · 2.2.6.1-mod</summary>
@@ -256,8 +275,11 @@ flowchart TD
 
 ---
 
-## 开源许可与致谢
+## 开源许可与原作者致谢
 
-- 本项目为基于开源项目 [**Likely7/Veyra-NRVideo**](https://github.com/Likely7/Veyra-NRVideo)（核心 D3D12 实时 GPU 视频增强与 Qt Quick 框架）和 [**liusihang/Veyra-LocalizationPlus**](https://github.com/liusihang/Veyra-LocalizationPlus)（GameSub 四库离线声纹字幕与 HUD），并吸收社区 PR 贡献修改整合的独立衍生版本，**与原作者无任何官方隶属关系**。
+- **KinoLens（原 VeyraMod）** 是基于以下优秀开源项目修改整合的独立衍生版本，**特此向原作者与社区贡献者致以诚挚感谢**（本项目与原作者无任何官方隶属关系）：
+  - [**Likely7/Veyra-NRVideo**](https://github.com/Likely7/Veyra-NRVideo)（原作者 **Likely7** 及贡献者）— 核心 D3D12 实时 GPU 视频增强引擎、AI 补帧管线与 Qt Quick 框架；
+  - [**liusihang/Veyra-LocalizationPlus**](https://github.com/liusihang/Veyra-LocalizationPlus)（原作者 **liusihang / Richard Lew** 及贡献者）— GameSub 四库离线声纹字幕与 HUD 生态；
+  - [**Phosphor Icons v2.1.1**](https://phosphoricons.com/)（MIT License）— 界面矢量图标集。
 - 本项目继续遵循 **GNU General Public License v3.0** 协议开源发布（详见 [LICENSE](LICENSE)、[NOTICE.md](NOTICE.md) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)），**按“现状”提供，不作任何担保**。
 - 闭源显卡运行库与离线媒体库与本仓库源码分离，对外分发时请保留许可证与声明文件并遵守相应组件再分发条款；开发者文档入口见 [docs/README.md](docs/README.md)、[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) 与 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。

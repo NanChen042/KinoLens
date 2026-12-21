@@ -58,7 +58,7 @@ ButtonWizardBrowse=浏览(&R)...
 ButtonNewFolder=新建文件夹(&M)
 
 ClickNext=点击“下一步”继续，或点击“取消”退出安装程序。
-BeveledLabel=VeyraMod
+BeveledLabel=KinoLens
 BrowseDialogTitle=浏览文件夹
 BrowseDialogLabel=在下面列表中选择一个文件夹，然后点击“确定”。
 NewFolderName=新建文件夹
@@ -80,7 +80,7 @@ DiskSpaceGBLabel=至少需要 [gb] GB 的可用磁盘空间。
 DiskSpaceMBLabel=至少需要 [mb] MB 的可用磁盘空间。
 CannotInstallToNetworkDrive=安装程序无法安装到网络驱动器。
 CannotInstallToUNCPath=安装程序无法安装到 UNC 路径。
-InvalidPath=您必须输入带盘符的完整路径，例如：%n%nD:\Game\VeyraMod
+InvalidPath=您必须输入带盘符的完整路径，例如：%n%nD:\Game\KinoLens
 InvalidDrive=您选择的驱动器或 UNC 共享不存在或无法访问。请选择其他位置。
 DiskSpaceWarningTitle=磁盘空间不足
 DiskSpaceWarning=安装程序至少需要 %1 KB 的可用空间才能安装，但所选驱动器仅有 %2 KB 可用。%n%n您仍要继续吗？

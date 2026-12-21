@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(veyra VERSION 2.2.6.2 LANGUAGES C CXX)
+project(veyra VERSION 2.2.6.3 LANGUAGES C CXX)
 
 # The Windows runtime needs the resource compiler; Linux does not have one.
 if(WIN32)
@@ -9,13 +9,13 @@ endif()
 # Moonlight/Xbox have C sources independently of the optional PS5 backend.
 # Shown in the EXE's version resource and in the package name. CMake versions
 # must be numeric, so the beta marker lives here instead.
-set(VEYRA_DISPLAY_VERSION "${PROJECT_VERSION}-mod" CACHE STRING "Human-readable version string")
+set(VEYRA_DISPLAY_VERSION "${PROJECT_VERSION}" CACHE STRING "Human-readable version string")
 if(DEFINED PROJECT_VERSION_TWEAK AND NOT "${PROJECT_VERSION_TWEAK}" STREQUAL "")
   set(VEYRA_VERSION_TWEAK "${PROJECT_VERSION_TWEAK}")
 else()
   set(VEYRA_VERSION_TWEAK "0")
 endif()
-set(VEYRA_REPO_SLUG "NanChen042/VeyraMod" CACHE STRING "GitHub owner/repo for this VeyraMod fork (leave empty to disable online updates)")
+set(VEYRA_REPO_SLUG "NanChen042/KinoLens" CACHE STRING "GitHub owner/repo for KinoLens (leave empty to disable online updates)")
 option(VEYRA_AUTO_UPDATE "Enable automatic update checks on startup" OFF)
 # The cache keeps the first value it ever saw, so a release that bumps
 # project(VERSION) used to ship an EXE still stamped with the previous display
@@ -2527,7 +2527,7 @@ endif()
 
 # Layered child subtitle windows require a modern-Windows compatibility manifest.
 if(TARGET veyra_qml_ui)
-  set(VEYRA_RESOURCE_DESCRIPTION "VeyraMod Video Player")
+  set(VEYRA_RESOURCE_DESCRIPTION "KinoLens Video Player")
   set(VEYRA_RESOURCE_INTERNAL_NAME "veyra_qml_ui")
   set(VEYRA_RESOURCE_FILENAME "veyra_qml_ui.exe")
   configure_file(apps/veyra/version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/veyra-qml-version.rc @ONLY)

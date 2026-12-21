@@ -56,7 +56,7 @@ std::filesystem::path dataDirectory() {
         throw std::runtime_error("Cannot resolve the user data directory");
     std::filesystem::path result(raw);
     CoTaskMemFree(raw);
-    return result / L"VeyraMod" / L"moonlight";
+    return result / L"KinoLens" / L"moonlight";
 }
 
 std::optional<Identity> loadIdentity(const std::filesystem::path& file) {

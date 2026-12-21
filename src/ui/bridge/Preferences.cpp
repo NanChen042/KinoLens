@@ -1035,8 +1035,8 @@ void QmlPlayerBridge::openReleasesPage() {
 }
 bool QmlPlayerBridge::openSponsorLink(const QString& id) {
     Q_UNUSED(id);
-    // Upstream author sponsor/social links are removed in this custom VeyraMod fork.
-    emit notice(tr("当前 VeyraMod 定制版未配置赞助链接"), false);
+    // Upstream author sponsor/social links are removed in KinoLens.
+    emit notice(tr("当前 KinoLens 版本未配置赞助链接"), false);
     return false;
 }
 QObject* QmlPlayerBridge::updates() const { return updates_; }
@@ -1098,7 +1098,7 @@ QString QmlPlayerBridge::screenshotDirectory() const {
     const QString chosen = impl_->prefString("screenshotDir");
     if (!chosen.isEmpty()) return chosen;
     const QString pictures = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
-    return QDir(pictures.isEmpty() ? QDir::homePath() : pictures).filePath(QStringLiteral("VeyraMod"));
+    return QDir(pictures.isEmpty() ? QDir::homePath() : pictures).filePath(QStringLiteral("KinoLens"));
 }
 QString QmlPlayerBridge::hdrScreenshotMode() const {
     const QString mode = impl_->prefString("hdrScreenshotMode");
@@ -1157,7 +1157,7 @@ QStringList qmlCacheRoots() {
     if (!primary.isEmpty()) roots << primary;
     const QString progData = qEnvironmentVariable("ProgramData");
     if (!progData.isEmpty()) {
-        const QString fallback = QDir(progData).filePath(QStringLiteral("VeyraMod/qmlcache"));
+        const QString fallback = QDir(progData).filePath(QStringLiteral("KinoLens/qmlcache"));
         if (!roots.contains(fallback)) roots << fallback;
     }
     return roots;
@@ -1283,7 +1283,7 @@ QVariantMap QmlPlayerBridge::importFromOfficialFolder() {
     }
     const QString appDir = QCoreApplication::applicationDirPath();
     if (appDir.isEmpty() || pathIsSameOrNested(picked, appDir)) {
-        emit notice(tr("请选择官方 Veyra 解压目录，不能从当前 VeyraMod 目录自身导入"), true);
+        emit notice(tr("请选择官方 Veyra 解压目录，不能从当前 KinoLens 目录自身导入"), true);
         return QVariantMap{{QStringLiteral("ok"), false}};
     }
 
@@ -1676,6 +1676,9 @@ bool QmlPlayerBridge::factoryReset(bool keepModels) {
 
     {
         QSettings modSettings;
+        modSettings.beginGroup(QStringLiteral("KinoLensUi"));
+        modSettings.remove(QString());
+        modSettings.endGroup();
         modSettings.beginGroup(QStringLiteral("VeyraModUi"));
         modSettings.remove(QString());
         modSettings.endGroup();

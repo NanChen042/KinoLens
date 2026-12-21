@@ -1,15 +1,15 @@
-name: VeyraMod Windows Build & Release
+name: KinoLens Windows Build & Release
 
-# Builds VeyraMod (veyra_qml_ui.exe + QML UI + shaders) on a clean GitHub-hosted
+# Builds KinoLens (formerly VeyraMod; veyra_qml_ui.exe + QML UI + shaders) on a clean GitHub-hosted
 # runner. Every dependency is fetched from its upstream source at a pinned
 # commit (see scripts/ci/fetch-sdks.ps1); FFmpeg 9.0.2 is built from source by
 # vcpkg at this repository's builtin-baseline with scripts/ffmpeg/*.patch.
 #
 # Outputs:
-#   1. VeyraMod-<ver>-win64-portable.zip      (Full portable core without proprietary GPU DLLs)
-#   2. VeyraMod-<ver>-win64-update-patch.zip  (~10 MB incremental update patch: exe + qml + shaders)
+#   1. KinoLens-<ver>-win64-portable.zip      (Full portable core without proprietary GPU DLLs)
+#   2. KinoLens-<ver>-win64-update-patch.zip  (~10 MB incremental update patch: exe + qml + shaders)
 #   3. SHA256SUMS.txt + signed build-provenance attestation:
-#        gh attestation verify <zip> -R NanChen042/VeyraMod
+#        gh attestation verify <zip> -R NanChen042/KinoLens
 #
 # Pushing any v* tag (e.g. v2.2.4-mod.1) automatically creates a Draft GitHub Release
 # with both packages and SHA256SUMS.txt attached.
@@ -180,8 +180,8 @@ jobs:
           } else {
             $env:GITHUB_SHA.Substring(0, 10)
           }
-          $fullName = "VeyraMod-$tagLabel-win64-portable"
-          $patchName = "VeyraMod-$tagLabel-win64-update-patch"
+          $fullName = "KinoLens-$tagLabel-win64-portable"
+          $patchName = "KinoLens-$tagLabel-win64-update-patch"
           $stage = "C:\out\$fullName"
           $patchStage = "C:\out\patch-stage"
           New-Item -ItemType Directory -Force $stage, "$stage\qml", "$stage\licenses", $patchStage, "$patchStage\qml" | Out-Null
@@ -328,12 +328,12 @@ jobs:
             if (Test-Path $f) { Copy-Item $f $patchStage }
           }
           @'
-          VeyraMod (__TAG__) - GPL-3.0 Customized Derivative Build
-          Repository: https://github.com/NanChen042/VeyraMod
+          KinoLens (formerly VeyraMod) (__TAG__) - GPL-3.0 Customized Derivative Build
+          Repository: https://github.com/NanChen042/KinoLens
           Based on Likely7/Veyra-NRVideo and liusihang/Veyra-LocalizationPlus.
 
           - Full portable ZIP: extract to a new folder for first-time installation.
-          - Update patch ZIP: extract directly over an existing Veyra / VeyraMod folder to update
+          - Update patch ZIP: extract directly over an existing KinoLens / VeyraMod folder to update
             veyra_qml_ui.exe, qml/Veyra, and shaders while keeping all user data, runtime/, and GameSub/.
           - Proprietary GPU runtimes (DLSS / XeSS) are excluded from clean-room CI builds.
           '@.Replace('__TAG__', $tagLabel) | Set-Content -Encoding utf8 "$stage\RELEASE-NOTE.txt"
@@ -343,7 +343,7 @@ jobs:
           Copy-Item C:\v\installed\x64-windows-static\share\libass\copyright "$stage\licenses\LIBASS-COPYRIGHT.txt"
           Copy-Item (Join-Path $env:DOVI_SOURCE 'LICENSE') "$stage\licenses\LIBDOVI-LICENSE.txt"
           $buildInfo = [ordered]@{
-            product = 'VeyraMod'; versionTag = $tagLabel
+            product = 'KinoLens'; versionTag = $tagLabel
             commit = $env:GITHUB_SHA; runId = $env:GITHUB_RUN_ID; runner = "$env:ImageOS $env:ImageVersion"
             msvc = $env:VCToolsVersion; windowsSdk = $env:WindowsSDKVersion; qt = $env:QT_VERSION
             vcpkgCommit = $env:VCPKG_COMMIT; vcpkgPackages = (Get-Content C:\vcpkg-list.txt)
@@ -375,7 +375,7 @@ jobs:
           $cmakeText = Get-Content -LiteralPath 'CMakeLists.txt' -Raw
           $rawVer = if ($cmakeText -match 'project\(veyra\s+VERSION\s+([0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?)') { $Matches[1] } else { '2.2.5.0' }
           $numVer = if (($rawVer -split '\.').Count -eq 3) { "$rawVer.0" } else { $rawVer }
-          $setupBase = "VeyraMod-$tagLabel-win64-Setup"
+          $setupBase = "KinoLens-$tagLabel-win64-Setup"
           $isccArgs = @(
             "/DStageDir=$stage",
             "/DOutputDir=C:\out",
@@ -383,7 +383,7 @@ jobs:
             "/DNumericVersion=$numVer",
             "/DOutputBaseName=$setupBase",
             "/DAppIcon=$(Resolve-Path 'assets\veyra.ico')",
-            (Resolve-Path 'scripts\installer\VeyraMod.iss').Path
+            (Resolve-Path 'scripts\installer\KinoLens.iss').Path
           )
           & $iscc @isccArgs
           if ($LASTEXITCODE -ne 0) { throw "ISCC.exe failed with exit code $LASTEXITCODE" }
@@ -406,7 +406,7 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: veyramod-windows-packages
+          name: kinolens-windows-packages
           path: |
             C:\out\*.exe
             C:\out\*.zip
@@ -428,18 +428,18 @@ jobs:
         run: |
           $tag = $env:RELEASE_TAG
           $readme = Get-Content -Raw -Encoding utf8 "README.md"
-          $changelog = "- 详见仓库 [README.md](https://github.com/NanChen042/VeyraMod#核心特性与最新更新)。"
+          $changelog = "- 详见仓库 [README.md](https://github.com/NanChen042/KinoLens#核心特性与最新更新)。"
           if ($readme -match '(?ms)^### 最新更新[^\r\n]*\r?\n(.*?)(?=\r?\n<details>|\r?\n## |\z)') {
             $extracted = $Matches[1].Trim()
             if ($extracted) { $changelog = $extracted }
           }
           $notes = @'
-          ## VeyraMod __TAG__
+          ## KinoLens __TAG__（原 VeyraMod）
 
           Windows 实时 GPU 视频画质增强 · AI 补帧 · 离线游戏字幕 HUD
 
           > [!TIP]
-          > **新装与覆盖升级均推荐下载 `VeyraMod-__TAG__-win64-Setup.exe`（约 85 MB）** — 全中文向导，默认安装至 `D:\Game\VeyraMod`；老用户直接双击覆盖升级，**自动保留已导入的 `runtime/`、`GameSub/` 与全部个人配置**。
+          > **新装与覆盖升级均推荐下载 `KinoLens-__TAG__-win64-Setup.exe`（约 85 MB）** — 现代单卡片中文安装向导，默认安装至 `D:\Game\KinoLens`；老用户从原 `VeyraMod` 升级时**自动检测并迁移已导入的 `runtime/`、`GameSub/` 与全部个人配置**，无需重新下载。
 
           ### 本版更新内容
           __CHANGELOG__
@@ -447,9 +447,9 @@ jobs:
           ### 下载包说明
           | 文件名 | 约大小 | 说明 |
           | --- | --- | --- |
-          | **`VeyraMod-__TAG__-win64-Setup.exe`**（**主推**） | ~85 MB | 一键安装 / 覆盖升级（自动保留运行库、四库字幕与个人设置） |
-          | **`VeyraMod-__TAG__-win64-update-patch.zip`** | ~40 MB | 增量覆盖补丁（仅含主程序、QML 与着色器） |
-          | **`VeyraMod-__TAG__-win64-portable.zip`** | ~110 MB | 免安装绿色便携包（解压即可运行） |
+          | **`KinoLens-__TAG__-win64-Setup.exe`**（**主推**） | ~85 MB | 一键安装 / 原 VeyraMod 无缝迁移升级（自动保留运行库、四库字幕与个人设置） |
+          | **`KinoLens-__TAG__-win64-update-patch.zip`** | ~40 MB | 增量覆盖补丁（仅含主程序、QML 与着色器） |
+          | **`KinoLens-__TAG__-win64-portable.zip`** | ~110 MB | 免安装绿色便携包（解压即可运行） |
 
           ### 首次按需补充显卡 AI 运行库与四库字幕（仅需一次，升级永久保留）
           开源 CI 构建不含闭源显卡运行库（`runtime/`）与 ~3 GB 四库离线字幕库（`GameSub/`），按需求三选一即可：
@@ -478,5 +478,5 @@ jobs:
             gh release upload $tag @files --clobber --repo $env:GITHUB_REPOSITORY
             gh release edit $tag --notes-file $notesFile --repo $env:GITHUB_REPOSITORY
           } else {
-            gh release create $tag @files --draft --title "VeyraMod $tag" --notes-file $notesFile --repo $env:GITHUB_REPOSITORY
+            gh release create $tag @files --draft --title "KinoLens $tag" --notes-file $notesFile --repo $env:GITHUB_REPOSITORY
           }

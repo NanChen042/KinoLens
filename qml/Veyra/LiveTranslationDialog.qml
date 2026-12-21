@@ -35,7 +35,7 @@ DialogLayer {
     property bool showRecognitionFiles: false
     property bool recognitionDirectoryOpenFailed: false
     readonly property var recognitionSources: [
-        {id: "0", label: qsTr("VeyraMod 音频")},
+        {id: "0", label: qsTr("KinoLens 音频")},
         {id: "1", label: qsTr("Windows 实时字幕（旧方式）"), disabled: !translation || !translation.windowsCaptionsSupported},
         {id: "2", label: qsTr("画面文字（采集卡 / PS5 字幕）"), disabled: !translation || !translation.screenTextSupported}
     ]
@@ -100,7 +100,7 @@ DialogLayer {
             hintBelow: true
             hint: root.screenSource
                 ? qsTr("用 Windows 文字识别（OCR）读取画面上的字幕：采集卡、PS5 远程游玩、Xbox/电脑串流或视频。")
-                : root.useVeyraAudio ? qsTr("识别播放中的声音，翻译后的字幕显示在 VeyraMod 预览画面内。")
+                : root.useVeyraAudio ? qsTr("识别播放中的声音，翻译后的字幕显示在 KinoLens 预览画面内。")
                                      : qsTr("识别系统播放的声音。")
             VSelect {
                 objectName: "live-translation-source"
@@ -114,11 +114,11 @@ DialogLayer {
             label: qsTr("在画面上显示实时翻译")
             hintBelow: true
             hint: root.useVeyraAudio
-                ? qsTr("识别播放中的声音，翻译后的字幕显示在 VeyraMod 预览画面内。")
+                ? qsTr("识别播放中的声音，翻译后的字幕显示在 KinoLens 预览画面内。")
                 : root.supported
                 ? (root.screenSource
-                    ? qsTr("读取画面上的英文字幕等文字并翻译，译文显示在 VeyraMod 预览画面内。")
-                    : qsTr("使用 Windows 实时字幕识别系统播放的声音，译文显示在 VeyraMod 预览画面内。"))
+                    ? qsTr("读取画面上的英文字幕等文字并翻译，译文显示在 KinoLens 预览画面内。")
+                    : qsTr("使用 Windows 实时字幕识别系统播放的声音，译文显示在 KinoLens 预览画面内。"))
                 : (root.screenSource ? qsTr("画面文字识别需要 Windows 10 或更新版本")
                                      : qsTr("实时翻译需要 Windows 11 22H2 或更新版本"))
             VSwitch {

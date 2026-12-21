@@ -102,7 +102,7 @@ bool allowedRedirect(const QUrl& url) {
 }
 
 QString packageAssetName(const QString& version, const QString& flavor) {
-    return QStringLiteral("VeyraMod-%1-%2-win64-portable.zip").arg(version, flavor);
+    return QStringLiteral("KinoLens-%1-%2-win64-portable.zip").arg(version, flavor);
 }
 
 std::optional<UpdatePackage> readUpdateManifest(
@@ -122,7 +122,7 @@ std::optional<UpdatePackage> readUpdateManifest(
     const auto to = parseVersion(version.toStdString());
     if (!from || !to || *to <= *from || (!selectedVersion.isEmpty() && version != selectedVersion)
         || object.value(QStringLiteral("schema")).toInt() != 1
-        || object.value(QStringLiteral("product")).toString() != QStringLiteral("VeyraMod-portable")
+        || object.value(QStringLiteral("product")).toString() != QStringLiteral("KinoLens-portable")
         || object.value(QStringLiteral("arch")).toString() != QStringLiteral("windows-x64")
         || object.value(QStringLiteral("channel")).toString() != QStringLiteral("stable")) return {};
 

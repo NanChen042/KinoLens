@@ -209,11 +209,11 @@ Item {
         visible: opacity > 0.01
     }
 
-    // "VeyraMod" deep-ink wordmark gliding straight into HomePage's title
+    // "KinoLens" deep-ink wordmark gliding straight into HomePage's title
     Text {
         x: intro.titleX + (intro.titleTarget.width - width) / 2
         y: intro.titleY
-        text: "VeyraMod"
+        text: "KinoLens"
         color: "#14171F"
         font.family: Theme.fontUi
         font.pixelSize: Theme.fsH1

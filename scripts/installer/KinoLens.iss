@@ -1,6 +1,8 @@
-﻿; VeyraMod Windows Installer (Inno Setup 6)
-; Modern single-card installer & silent in-place updater.
-; Preserves existing runtime/, runtime_local/, GameSub/, logs/, and user data on upgrade/uninstall.
+; KinoLens Windows Installer (Inno Setup 6)
+; Formerly VeyraMod — modern single-card installer & silent in-place updater.
+; Built atop open-source Veyra (Likely7) and LocalizationPlus (liusihang), GPL-3.0.
+; Preserves existing runtime/, runtime_local/, GameSub/, logs/, and user data on upgrade/uninstall,
+; and automatically migrates legacy VeyraMod installations on the same drive.
 
 #ifndef StageDir
   #error StageDir must be defined via /DStageDir=...
@@ -9,13 +11,13 @@
   #error OutputDir must be defined via /DOutputDir=...
 #endif
 #ifndef AppVersion
-  #define AppVersion "2.2.6.2-mod"
+  #define AppVersion "2.2.6.3"
 #endif
 #ifndef NumericVersion
-  #define NumericVersion "2.2.6.2"
+  #define NumericVersion "2.2.6.3"
 #endif
 #ifndef OutputBaseName
-  #define OutputBaseName "VeyraMod-" + AppVersion + "-win64-Setup"
+  #define OutputBaseName "KinoLens-" + AppVersion + "-win64-Setup"
 #endif
 #ifndef AppIcon
   #define AppIcon "..\..\assets\veyra.ico"
@@ -23,32 +25,32 @@
 
 [Setup]
 AppId={{7B6A9F12-4D3C-4E81-A95B-2C1E8D04F6A1}}
-AppName=VeyraMod
+AppName=KinoLens
 AppVersion={#AppVersion}
-AppVerName=VeyraMod {#AppVersion}
-AppPublisher=VeyraMod (NanChen042)
-AppPublisherURL=https://github.com/NanChen042/VeyraMod
-AppSupportURL=https://github.com/NanChen042/VeyraMod/issues
-AppUpdatesURL=https://github.com/NanChen042/VeyraMod/releases
+AppVerName=KinoLens {#AppVersion}
+AppPublisher=KinoLens (NanChen042)
+AppPublisherURL=https://github.com/NanChen042/KinoLens
+AppSupportURL=https://github.com/NanChen042/KinoLens/issues
+AppUpdatesURL=https://github.com/NanChen042/KinoLens/releases
 DefaultDirName={code:DefaultInstallDir}
-DefaultGroupName=VeyraMod
+DefaultGroupName=KinoLens
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 MinVersion=10.0.19041
-SetupMutex=VeyraMod.Windows.Setup
+SetupMutex=KinoLens.Windows.Setup
 DisableWelcomePage=no
 DisableDirPage=no
 DisableReadyPage=yes
 DisableProgramGroupPage=yes
-UsePreviousAppDir=yes
+UsePreviousAppDir=no
 UsePreviousTasks=yes
 DirExistsWarning=no
 AllowRootDirectory=no
 CloseApplications=yes
 CloseApplicationsFilter=veyra_qml_ui.exe,veyra_frame_analyzer.exe
 RestartApplications=no
-UninstallDisplayName=VeyraMod
+UninstallDisplayName=KinoLens
 UninstallDisplayIcon={app}\veyra_qml_ui.exe
 SetupIconFile={#AppIcon}
 WizardStyle=modern
@@ -57,9 +59,9 @@ SolidCompression=yes
 OutputDir={#OutputDir}
 OutputBaseFilename={#OutputBaseName}
 VersionInfoVersion={#NumericVersion}
-VersionInfoProductName=VeyraMod
-VersionInfoDescription=VeyraMod 安装程序 ({#AppVersion})
-VersionInfoCompany=VeyraMod (NanChen042)
+VersionInfoProductName=KinoLens
+VersionInfoDescription=KinoLens 安装程序 ({#AppVersion}) · 原 VeyraMod
+VersionInfoCompany=KinoLens (NanChen042)
 
 [Languages]
 Name: "zhcn"; MessagesFile: "compiler:Default.isl,ChineseSimplified.isl"
@@ -74,9 +76,9 @@ Source: "assets\progress-track.bmp"; Flags: dontcopy
 Source: "assets\progress-fill.bmp"; Flags: dontcopy
 
 [Icons]
-Name: "{group}\VeyraMod"; Filename: "{app}\veyra_qml_ui.exe"; WorkingDir: "{app}"
-Name: "{group}\卸载 VeyraMod"; Filename: "{uninstallexe}"
-Name: "{userdesktop}\VeyraMod"; Filename: "{app}\veyra_qml_ui.exe"; WorkingDir: "{app}"; Check: WantsDesktopIcon
+Name: "{group}\KinoLens"; Filename: "{app}\veyra_qml_ui.exe"; WorkingDir: "{app}"
+Name: "{group}\卸载 KinoLens"; Filename: "{uninstallexe}"
+Name: "{userdesktop}\KinoLens"; Filename: "{app}\veyra_qml_ui.exe"; WorkingDir: "{app}"; Check: WantsDesktopIcon
 
 [Run]
 Filename: "{app}\veyra_qml_ui.exe"; WorkingDir: "{app}"; Flags: nowait skipifsilent; Check: WantsInteractiveLaunch
@@ -126,15 +128,43 @@ var
 
   DrawerOpen: Boolean;
   IsUpgradeInstall: Boolean;
+  IsLegacyMigrate: Boolean;
+  LegacyDir: String;
+  MigratedLegacyData: Boolean;
   ProgressMaxWidth: Integer;
   LaunchAfterFinish: Boolean;
 
 function DefaultInstallDir(Param: String): String;
 begin
   if DirExists('D:\') then
-    Result := 'D:\Game\VeyraMod'
+    Result := 'D:\Game\KinoLens'
   else
-    Result := ExpandConstant('{localappdata}\Programs\VeyraMod');
+    Result := ExpandConstant('{localappdata}\Programs\KinoLens');
+end;
+
+function HasLegacyContent(const Dir: String): Boolean;
+begin
+  Result := DirExists(Dir) and (
+    FileExists(AddBackslash(Dir) + 'veyra_qml_ui.exe') or
+    DirExists(AddBackslash(Dir) + 'GameSub') or
+    DirExists(AddBackslash(Dir) + 'runtime')
+  );
+end;
+
+function FindLegacyVeyraModDir: String;
+var
+  Candidate: String;
+begin
+  Result := '';
+  Candidate := 'D:\Game\VeyraMod';
+  if HasLegacyContent(Candidate) then
+  begin
+    Result := Candidate;
+    Exit;
+  end;
+  Candidate := ExpandConstant('{localappdata}\Programs\VeyraMod');
+  if HasLegacyContent(Candidate) then
+    Result := Candidate;
 end;
 
 function WantsSilentRelaunch: Boolean;
@@ -165,21 +195,36 @@ end;
 procedure RefreshReadyState;
 var
   Dir: String;
+  SameAsLegacy: Boolean;
 begin
   if ReadyPanel = nil then Exit;
   Dir := Trim(WizardForm.DirEdit.Text);
   if (PathEdit <> nil) and (Trim(PathEdit.Text) <> '') then
     Dir := Trim(PathEdit.Text);
 
-  IsUpgradeInstall := DetectExistingInstall(Dir);
+  LegacyDir := FindLegacyVeyraModDir;
+  SameAsLegacy := (LegacyDir <> '') and
+    (CompareText(RemoveBackslashUnlessRoot(LegacyDir), RemoveBackslashUnlessRoot(Dir)) = 0);
 
-  if UpgradeBadgeBg <> nil then UpgradeBadgeBg.Visible := IsUpgradeInstall;
-  if UpgradeBadgeLabel <> nil then UpgradeBadgeLabel.Visible := IsUpgradeInstall;
+  IsUpgradeInstall := DetectExistingInstall(Dir);
+  IsLegacyMigrate := (not IsUpgradeInstall) and (LegacyDir <> '') and (not SameAsLegacy);
+
+  if UpgradeBadgeBg <> nil then UpgradeBadgeBg.Visible := (IsUpgradeInstall or IsLegacyMigrate);
+  if UpgradeBadgeLabel <> nil then UpgradeBadgeLabel.Visible := (IsUpgradeInstall or IsLegacyMigrate);
 
   if IsUpgradeInstall then
   begin
+    if UpgradeBadgeLabel <> nil then
+      UpgradeBadgeLabel.Caption := '检测到已安装版本 · 自动保留运行库、四库字幕与个人设置';
     if ActionBtnLabel <> nil then ActionBtnLabel.Caption := '立即升级';
     if PathHintLabel <> nil then PathHintLabel.Caption := '将升级至 ' + Dir;
+  end
+  else if IsLegacyMigrate then
+  begin
+    if UpgradeBadgeLabel <> nil then
+      UpgradeBadgeLabel.Caption := '检测到原 VeyraMod · 将自动迁移运行库、四库字幕与个人设置';
+    if ActionBtnLabel <> nil then ActionBtnLabel.Caption := '迁移并安装';
+    if PathHintLabel <> nil then PathHintLabel.Caption := '将安装至 ' + Dir;
   end
   else
   begin
@@ -194,13 +239,13 @@ begin
   if DrawerPanel <> nil then DrawerPanel.Visible := DrawerOpen;
   if DrawerOpen then
   begin
-    WizardForm.ClientHeight := ScaleY(474);
+    WizardForm.ClientHeight := ScaleY(486);
     DrawerToggleLabel.Caption := '收起安装选项  ∧';
     DrawerToggleLabel.Font.Color := COLOR_ACCENT;
   end
   else
   begin
-    WizardForm.ClientHeight := ScaleY(368);
+    WizardForm.ClientHeight := ScaleY(380);
     DrawerToggleLabel.Caption := '自定义安装选项  ∨';
     DrawerToggleLabel.Font.Color := COLOR_TEXT_MUTED;
   end;
@@ -217,7 +262,7 @@ var
 begin
   Dir := Trim(PathEdit.Text);
   if Dir = '' then Dir := WizardForm.DirEdit.Text;
-  if BrowseForFolder('选择 VeyraMod 安装目录', Dir, True) then
+  if BrowseForFolder('选择 KinoLens 安装目录', Dir, True) then
   begin
     PathEdit.Text := Dir;
     WizardForm.DirEdit.Text := Dir;
@@ -237,7 +282,7 @@ begin
     Exit;
   end;
   WizardForm.DirEdit.Text := Dir;
-  IsUpgradeInstall := DetectExistingInstall(Dir);
+  RefreshReadyState;
   if DrawerOpen then OnDrawerToggleClick(nil);
   WizardForm.NextButton.OnClick(WizardForm.NextButton);
 end;
@@ -306,6 +351,42 @@ begin
   Result.Bitmap.LoadFromFile(ExpandConstant('{tmp}\') + FileName);
 end;
 
+procedure MigrateLegacyVeyraMod(const AppDir: String);
+var
+  Src, Dst, OldProfile, NewProfile: String;
+  SameDrive: Boolean;
+begin
+  MigratedLegacyData := False;
+  Src := FindLegacyVeyraModDir;
+  if Src = '' then Exit;
+  Dst := RemoveBackslashUnlessRoot(AppDir);
+  if CompareText(RemoveBackslashUnlessRoot(Src), Dst) = 0 then Exit;
+
+  SameDrive := (Length(Src) >= 2) and (Length(Dst) >= 2) and
+               (CompareText(Copy(Src, 1, 2), Copy(Dst, 1, 2)) = 0);
+  if not SameDrive then Exit;
+
+  if DirExists(Src + '\runtime') and (not DirExists(Dst + '\runtime')) then
+    if RenameFile(Src + '\runtime', Dst + '\runtime') then MigratedLegacyData := True;
+
+  if DirExists(Src + '\GameSub') and (not DirExists(Dst + '\GameSub')) then
+    if RenameFile(Src + '\GameSub', Dst + '\GameSub') then MigratedLegacyData := True;
+
+  OldProfile := Src + '\runtime_local\user-data-veyramod';
+  NewProfile := Dst + '\runtime_local\user-data-kinolens';
+  if DirExists(OldProfile) and (not DirExists(NewProfile)) then
+  begin
+    ForceDirectories(Dst + '\runtime_local');
+    if RenameFile(OldProfile, NewProfile) then MigratedLegacyData := True;
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+    MigrateLegacyVeyraMod(ExpandConstant('{app}'));
+end;
+
 procedure InitializeWizard;
 var
   CW, CH, DrawerH: Integer;
@@ -345,7 +426,7 @@ begin
   WizardForm.CancelButton.Top := -3000;
 
   CW := ScaleX(540);
-  CH := ScaleY(368);
+  CH := ScaleY(380);
   DrawerH := ScaleY(106);
 
   WizardForm.ClientWidth := CW;
@@ -354,6 +435,8 @@ begin
 
   DrawerOpen := False;
   LaunchAfterFinish := True;
+  MigratedLegacyData := False;
+  LegacyDir := FindLegacyVeyraModDir;
   IsUpgradeInstall := DetectExistingInstall(WizardForm.DirEdit.Text);
 
   { --- 1. Ready Panel (Single-card main view) --- }
@@ -367,14 +450,14 @@ begin
   ReadyPanel.Color := COLOR_BG_WHITE;
   ReadyPanel.ParentBackground := False;
 
-  CreateLogo(ReadyPanel, ScaleY(24), 'hero-logo.bmp');
-  CreateCenteredLabel(ReadyPanel, ScaleY(114), ScaleY(34), 'VeyraMod', 18, COLOR_TEXT_DARK, True);
-  CreateCenteredLabel(ReadyPanel, ScaleY(148), ScaleY(22), 'v{#AppVersion}', 9, COLOR_TEXT_MUTED, False);
+  CreateLogo(ReadyPanel, ScaleY(22), 'hero-logo.bmp');
+  CreateCenteredLabel(ReadyPanel, ScaleY(112), ScaleY(34), 'KinoLens', 18, COLOR_TEXT_DARK, True);
+  CreateCenteredLabel(ReadyPanel, ScaleY(145), ScaleY(22), 'v{#AppVersion}', 9, COLOR_TEXT_MUTED, False);
 
-  BadgeW := ScaleX(340);
+  BadgeW := ScaleX(380);
   BadgeH := ScaleY(28);
   BadgeLeft := (CW - BadgeW) div 2;
-  BadgeTop := ScaleY(178);
+  BadgeTop := ScaleY(176);
 
   UpgradeBadgeBg := TBitmapImage.Create(WizardForm);
   UpgradeBadgeBg.Parent := ReadyPanel;
@@ -403,7 +486,7 @@ begin
   BtnW := ScaleX(224);
   BtnH := ScaleY(48);
   BtnLeft := (CW - BtnW) div 2;
-  BtnTop := ScaleY(226);
+  BtnTop := ScaleY(224);
 
   PrimaryBtnImg := TBitmapImage.Create(WizardForm);
   PrimaryBtnImg.Parent := ReadyPanel;
@@ -434,11 +517,12 @@ begin
   ActionBtnLabel.Caption := '立即安装';
   ActionBtnLabel.OnClick := @OnInstallButtonClick;
 
-  DrawerToggleLabel := CreateCenteredLabel(ReadyPanel, ScaleY(298), ScaleY(24), '自定义安装选项  ∨', 9, COLOR_TEXT_MUTED, False);
+  DrawerToggleLabel := CreateCenteredLabel(ReadyPanel, ScaleY(292), ScaleY(24), '自定义安装选项  ∨', 9, COLOR_TEXT_MUTED, False);
   DrawerToggleLabel.Cursor := crHand;
   DrawerToggleLabel.OnClick := @OnDrawerToggleClick;
 
-  PathHintLabel := CreateCenteredLabel(ReadyPanel, ScaleY(324), ScaleY(20), '', 8, COLOR_TEXT_SUBTLE, False);
+  PathHintLabel := CreateCenteredLabel(ReadyPanel, ScaleY(318), ScaleY(20), '', 8, COLOR_TEXT_SUBTLE, False);
+  CreateCenteredLabel(ReadyPanel, ScaleY(346), ScaleY(18), '原 VeyraMod · 基于开源项目 Veyra (Likely7) 与 LocalizationPlus (GPL-3.0)', 7, COLOR_TEXT_SUBTLE, False);
 
   { --- 2. Collapsible Custom Options Drawer --- }
   DrawerPanel := TPanel.Create(WizardForm);
@@ -521,7 +605,7 @@ begin
   DesktopCheck.Font.Size := 9;
   DesktopCheck.Caption := '创建桌面快捷方式';
   if IsUpgradeInstall then
-    DesktopCheck.Checked := FileExists(ExpandConstant('{userdesktop}\VeyraMod.lnk'))
+    DesktopCheck.Checked := FileExists(ExpandConstant('{userdesktop}\KinoLens.lnk'))
   else
     DesktopCheck.Checked := True;
 
@@ -533,7 +617,7 @@ begin
   LaunchCheck.Height := ScaleY(24);
   LaunchCheck.Font.Name := 'Microsoft YaHei UI';
   LaunchCheck.Font.Size := 9;
-  LaunchCheck.Caption := '安装完成后启动 VeyraMod';
+  LaunchCheck.Caption := '安装完成后启动 KinoLens';
   LaunchCheck.Checked := True;
 
   { --- 3. Installing Progress Panel --- }
@@ -548,14 +632,14 @@ begin
   InstallPanel.ParentBackground := False;
   InstallPanel.Visible := False;
 
-  CreateLogo(InstallPanel, ScaleY(46), 'hero-logo.bmp');
-  InstallTitleLabel := CreateCenteredLabel(InstallPanel, ScaleY(144), ScaleY(32), '正在安装 VeyraMod…', 15, COLOR_TEXT_DARK, True);
-  InstallStatusLabel := CreateCenteredLabel(InstallPanel, ScaleY(180), ScaleY(22), '正在准备文件…', 9, COLOR_TEXT_MUTED, False);
+  CreateLogo(InstallPanel, ScaleY(48), 'hero-logo.bmp');
+  InstallTitleLabel := CreateCenteredLabel(InstallPanel, ScaleY(146), ScaleY(32), '正在安装 KinoLens…', 15, COLOR_TEXT_DARK, True);
+  InstallStatusLabel := CreateCenteredLabel(InstallPanel, ScaleY(182), ScaleY(22), '正在准备文件…', 9, COLOR_TEXT_MUTED, False);
 
   TrackW := ScaleX(380);
   TrackH := ScaleY(8);
   TrackLeft := (CW - TrackW) div 2;
-  TrackTop := ScaleY(232);
+  TrackTop := ScaleY(236);
   ProgressMaxWidth := TrackW;
 
   TrackImg := TBitmapImage.Create(WizardForm);
@@ -576,7 +660,7 @@ begin
   ProgressFillImg.Stretch := True;
   ProgressFillImg.Bitmap.LoadFromFile(ExpandConstant('{tmp}\progress-fill.bmp'));
 
-  ProgressPercentLabel := CreateCenteredLabel(InstallPanel, ScaleY(254), ScaleY(22), '0%', 9, COLOR_ACCENT, True);
+  ProgressPercentLabel := CreateCenteredLabel(InstallPanel, ScaleY(258), ScaleY(22), '0%', 9, COLOR_ACCENT, True);
 
   { --- 4. Finish Panel --- }
   FinishPanel := TPanel.Create(WizardForm);
@@ -590,14 +674,14 @@ begin
   FinishPanel.ParentBackground := False;
   FinishPanel.Visible := False;
 
-  CreateLogo(FinishPanel, ScaleY(36), 'hero-logo.bmp');
-  FinishTitleLabel := CreateCenteredLabel(FinishPanel, ScaleY(134), ScaleY(34), '安装完成', 17, COLOR_TEXT_DARK, True);
-  FinishSubLabel := CreateCenteredLabel(FinishPanel, ScaleY(172), ScaleY(24), 'VeyraMod v{#AppVersion} 已准备就绪', 9, COLOR_TEXT_MUTED, False);
+  CreateLogo(FinishPanel, ScaleY(38), 'hero-logo.bmp');
+  FinishTitleLabel := CreateCenteredLabel(FinishPanel, ScaleY(136), ScaleY(34), '安装完成', 17, COLOR_TEXT_DARK, True);
+  FinishSubLabel := CreateCenteredLabel(FinishPanel, ScaleY(174), ScaleY(24), 'KinoLens v{#AppVersion} 已准备就绪', 9, COLOR_TEXT_MUTED, False);
 
   FinishBtnImg := TBitmapImage.Create(WizardForm);
   FinishBtnImg.Parent := FinishPanel;
   FinishBtnImg.Left := BtnLeft;
-  FinishBtnImg.Top := ScaleY(226);
+  FinishBtnImg.Top := ScaleY(228);
   FinishBtnImg.Width := BtnW;
   FinishBtnImg.Height := BtnH;
   FinishBtnImg.Stretch := True;
@@ -610,7 +694,7 @@ begin
   FinishBtnLabel.AutoSize := False;
   FinishBtnLabel.Transparent := True;
   FinishBtnLabel.Left := BtnLeft;
-  FinishBtnLabel.Top := ScaleY(226);
+  FinishBtnLabel.Top := ScaleY(228);
   FinishBtnLabel.Width := BtnW;
   FinishBtnLabel.Height := BtnH - ScaleY(4);
   FinishBtnLabel.Alignment := taCenter;
@@ -620,10 +704,10 @@ begin
   FinishBtnLabel.Font.Size := 11;
   FinishBtnLabel.Font.Style := [fsBold];
   FinishBtnLabel.Font.Color := COLOR_BG_WHITE;
-  FinishBtnLabel.Caption := '立即启动 VeyraMod';
+  FinishBtnLabel.Caption := '立即启动 KinoLens';
   FinishBtnLabel.OnClick := @OnFinishLaunchClick;
 
-  FinishCloseLabel := CreateCenteredLabel(FinishPanel, ScaleY(298), ScaleY(24), '完成并关闭', 9, COLOR_TEXT_MUTED, False);
+  FinishCloseLabel := CreateCenteredLabel(FinishPanel, ScaleY(300), ScaleY(24), '完成并关闭', 9, COLOR_TEXT_MUTED, False);
   FinishCloseLabel.Cursor := crHand;
   FinishCloseLabel.OnClick := @OnFinishCloseClick;
 
@@ -655,12 +739,17 @@ begin
   begin
     if IsUpgradeInstall then
     begin
-      InstallTitleLabel.Caption := '正在升级 VeyraMod…';
+      InstallTitleLabel.Caption := '正在升级 KinoLens…';
       InstallStatusLabel.Caption := '正在替换主程序与着色器，自动保留运行库与字幕库';
+    end
+    else if IsLegacyMigrate then
+    begin
+      InstallTitleLabel.Caption := '正在迁移并安装 KinoLens…';
+      InstallStatusLabel.Caption := '正在写入新程序，完成后将自动迁移原 VeyraMod 运行库与字幕';
     end
     else
     begin
-      InstallTitleLabel.Caption := '正在安装 VeyraMod…';
+      InstallTitleLabel.Caption := '正在安装 KinoLens…';
       InstallStatusLabel.Caption := '正在写入程序文件与着色器组件';
     end;
     if ProgressFillImg <> nil then ProgressFillImg.Width := ScaleX(6);
@@ -675,10 +764,15 @@ begin
       FinishTitleLabel.Caption := '升级完成';
       FinishSubLabel.Caption := '已更新至 v{#AppVersion} · 运行库、四库字幕与个人设置均已保留';
     end
+    else if MigratedLegacyData then
+    begin
+      FinishTitleLabel.Caption := '迁移并安装完成';
+      FinishSubLabel.Caption := '已从原 VeyraMod 自动迁移运行库、四库字幕与个人设置';
+    end
     else
     begin
       FinishTitleLabel.Caption := '安装完成';
-      FinishSubLabel.Caption := 'VeyraMod v{#AppVersion} 已准备就绪';
+      FinishSubLabel.Caption := 'KinoLens v{#AppVersion} 已准备就绪';
     end;
   end;
 end;

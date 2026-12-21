@@ -913,7 +913,7 @@ VPage {
                     }
                     VGroup {
                         objectName: "set-virtual-camera-group"
-                        visible: false // Virtual camera removed in VeyraMod
+                        visible: false // Virtual camera removed in KinoLens
                         VRow {
                             label: qsTr("直播软件兼容组件")
                             hint: {
@@ -1208,7 +1208,7 @@ VPage {
                             label: qsTr("本地化增强插件")
                             hint: veyra.gameSubUpdates?.pending ? qsTr("更新已下载，下次启动生效")
                                 : (veyra.gameSubUpdates?.plugin ?? 0) > 0 ? qsTr("有可用更新")
-                                : qsTr("与 VeyraMod 主程序分开更新")
+                                : qsTr("与 KinoLens 主程序分开更新")
                             VButton {
                                 text: veyra.gameSubUpdates?.busy ? qsTr("处理中…")
                                     : (veyra.gameSubUpdates?.plugin ?? 0) > 0 ? qsTr("下载更新") : qsTr("检查更新")
@@ -1739,7 +1739,7 @@ VPage {
                             }
                         }
                         DialogNote {
-                            visible: false // Virtual camera removed in VeyraMod
+                            visible: false // Virtual camera removed in KinoLens
                             text: qsTr("直播建议开启 Veyra 虚拟摄像机，在 OBS 中添加「视频采集设备」，选择 Veyra Virtual Camera。")
                         }
                         VRow {
@@ -2294,7 +2294,7 @@ VPage {
                         }
                         VRow {
                             label: qsTr("开源项目与第三方许可")
-                            hint: qsTr("VeyraMod (NanChen042, GPL-3.0) · 基于 Veyra (Likely7, GPL-3.0) 与 LocalizationPlus (liusihang, GPL-3.0) 整合")
+                            hint: qsTr("KinoLens（原 VeyraMod，NanChen042，GPL-3.0）· 基于 Veyra (Likely7, GPL-3.0) 与 LocalizationPlus (liusihang, GPL-3.0) 整合")
                             VTag { text: "GPL-3.0"; kind: "acc" }
                         }
                         VRow {
@@ -2328,17 +2328,17 @@ VPage {
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
                             spacing: 4
-                            VH1 { text: "VeyraMod" }
+                            VH1 { text: "KinoLens" }
                             Text { renderType: Theme.textRender;
                                 Layout.fillWidth: true
-                                text: qsTr("版本 ") + (veyra.version.indexOf("mod") >= 0 ? veyra.version : veyra.version + "-mod")
+                                text: qsTr("版本 ") + veyra.version
                                 color: Theme.t2
                                 font.family: Theme.fontUi
                                 font.pixelSize: Theme.fsBody
                             }
                             Text { renderType: Theme.textRender;
                                 Layout.fillWidth: true
-                                text: qsTr("基于 Likely7/Veyra-NRVideo 与 liusihang/Veyra-LocalizationPlus 修改整合的 GPL-3.0 衍生版（无担保）")
+                                text: qsTr("原 VeyraMod，现正式更名为 KinoLens · 基于 Likely7/Veyra-NRVideo 与 liusihang/Veyra-LocalizationPlus 修改整合（GPL-3.0，无担保）")
                                 color: Theme.t3
                                 font.family: Theme.fontUi
                                 font.pixelSize: Theme.fsSmall
@@ -2400,7 +2400,7 @@ VPage {
                                      ? qsTr("发现新版本 %1（约 %2）· 点击立即下载并静默覆盖更新，自动保留运行库与字幕库")
                                            .arg(veyra.updates.latestVersion).arg(veyra.updates.installerSizeText)
                                      : qsTr("发现新版本 %1").arg(veyra.updates.latestVersion))
-                                  : qsTr("启动时自动检查 NanChen042/VeyraMod 仓库更新，也可随时手动检查")
+                                  : qsTr("启动时自动检查 NanChen042/KinoLens 仓库更新，也可随时手动检查")
                             Row {
                                 spacing: 6
                                 VButton {
@@ -2483,12 +2483,12 @@ VPage {
                         }
                         VRow {
                             label: qsTr("反馈问题")
-                            hint: qsTr("打开 NanChen042/VeyraMod Issues，诊断信息已自动复制")
+                            hint: qsTr("打开 NanChen042/KinoLens Issues，诊断信息已自动复制")
                             VButton {
                                 text: qsTr("打开")
                                 onClicked: {
                                     veyra.copyDiagnostics()
-                                    Qt.openUrlExternally("https://github.com/NanChen042/VeyraMod/issues")
+                                    Qt.openUrlExternally("https://github.com/NanChen042/KinoLens/issues")
                                 }
                             }
                         }
@@ -2516,10 +2516,10 @@ VPage {
                         }
                         VRow {
                             label: qsTr("项目主页")
-                            hint: qsTr("打开 VeyraMod GitHub 仓库主页（NanChen042/VeyraMod）")
+                            hint: qsTr("打开 KinoLens GitHub 仓库主页（NanChen042/KinoLens）")
                             VButton {
                                 text: qsTr("打开")
-                                onClicked: Qt.openUrlExternally("https://github.com/NanChen042/VeyraMod")
+                                onClicked: Qt.openUrlExternally("https://github.com/NanChen042/KinoLens")
                             }
                         }
                         VRow {
@@ -2556,7 +2556,7 @@ VPage {
                                         .arg(root.storageStats.modelsText || "0 B")
                                   : root.hasStorageApi
                                     ? qsTr("点击右侧刷新按钮统计缓存、配置与模型占用空间")
-                                    : qsTr("实时占用统计需新编译的 VeyraMod 主程序支持")
+                                    : qsTr("实时占用统计需新编译的 KinoLens 主程序支持")
                             VButton {
                                 objectName: "set-storage-refresh"
                                 ghost: true
