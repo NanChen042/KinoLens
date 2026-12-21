@@ -7,6 +7,7 @@
 #include <QTimer>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include "veyra/ui/PortableUpdate.h"
@@ -60,9 +61,15 @@ private:
     void startInstallerDownload(veyra::portable::DownloadRoute route);
     void finishInstallerDownload();
     void resetDownloadState(bool removePartFile = true);
+    QNetworkAccessManager* ensureDownloadNetwork(bool fresh);
+    void armDownloadDeadline(int ms, std::function<void()> onTimeout);
 
     QNetworkAccessManager network_;
+    QNetworkAccessManager* downloadNetwork_ = nullptr;
     QTimer deadline_;
+    QTimer downloadDeadline_;
+    QMetaObject::Connection downloadDeadlineConn_;
+    uint64_t downloadGeneration_ = 0;
     QNetworkReply* reply_ = nullptr;
     QString currentVersion_, latestVersion_;
     QUrl endpoint_, releaseUrl_;

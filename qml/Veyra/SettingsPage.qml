@@ -34,6 +34,7 @@ VPage {
     }
 
     signal requestPage(string page)
+    signal notice(string message, bool isError)
     property Item fullscreenBackground
     property var fullscreenDisplays: []
     property real topChromeInset: 0
@@ -2346,6 +2347,18 @@ VPage {
                         }
                     }
                     VGroup {
+                        id: updateGroup
+                        property bool manualUpdateCheckPending: false
+                        Connections {
+                            target: veyra.updates
+                            function onCompleted(result) {
+                                if (!updateGroup.manualUpdateCheckPending) return
+                                updateGroup.manualUpdateCheckPending = false
+                                if (result === "available" && veyra.updates.latestVersion.length > 0) {
+                                    root.notice(qsTr("发现新版本 %1，请点击「立即下载并更新」").arg(veyra.updates.latestVersion), false)
+                                }
+                            }
+                        }
                         VRow {
                             label: qsTr("下载线路")
                             hint: qsTr("镜像失败时自动改用 GitHub 直连。")
@@ -2379,7 +2392,10 @@ VPage {
                                     text: veyra.updates.checking ? qsTr("检查中…") : qsTr("检查")
                                     loading: veyra.updates.checking
                                     enabled: !veyra.updates.checking
-                                    onClicked: veyra.updates.check(true)
+                                    onClicked: {
+                                        updateGroup.manualUpdateCheckPending = true
+                                        veyra.updates.check(true)
+                                    }
                                 }
                                 VButton {
                                     objectName: "set-update-install"

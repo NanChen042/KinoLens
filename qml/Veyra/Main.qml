@@ -605,6 +605,7 @@ Window {
                 fullscreenBackground: ultrawideBackground
                 fullscreenDisplays: root.fullscreenDisplays
                 onSectionChanged: root.settingsSection = section
+                onNotice: (message, isError) => toast.show(message, isError)
                 onRequestPage: p => {
                     if (p === "perf-diagnostics") perfDialog.open()
                     else if (p === "translation" || p === "update" || p === "xbox") dialogs.open(p)
