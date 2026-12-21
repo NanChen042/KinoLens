@@ -23,7 +23,7 @@
 </p>
 
 <p>
-  <b>当前版本：<code>2.2.6.1-mod</code></b> · Windows 11 x64 · DirectX 12 · NVIDIA &amp; AMD · 更新日期：<b>2026-12-20</b>
+  <b>当前版本：<code>2.2.6.2-mod</code></b> · Windows 11 x64 · DirectX 12 · NVIDIA &amp; AMD · 更新日期：<b>2026-12-21</b>
 </p>
 
 <sub>独立定制发行版 · 基于开源项目 Veyra 与 LocalizationPlus 深度整合与重构</sub>
@@ -66,7 +66,7 @@
 #### 导入方法与避坑提示
 1. **一键自动导入**：打开 VeyraMod → **设置 → 组件与许可 → 选择目录导入…**，选中刚刚解压好的文件夹。软件会自动识别内部的 `runtime/`（含 `app\runtime\`）、`runtime_local/` 与 `GameSub/`，自动执行 `prepare_resources` 解包并补齐 `update-version.json`，重启后即可删除临时下载压缩包释放磁盘空间。
 2. **采集卡四库字幕权限提示**：若采集卡画面正常但四库字幕提示「当前片源没有可匹配的 PCM 音频」，请打开 Windows **设置 → 隐私和安全性 → 麦克风**，开启「**允许桌面应用访问你的麦克风**」后重启软件即可（Windows 将采集卡音频归类为录音设备）。
-3. **后续软件内一键升级**：VeyraMod 启动后自动检查本仓库新版本，支持 3/4 段版本号（如 `2.2.6.1-mod`），检测到更新后可在顶部提示条或 **设置 → 关于** 一键自动下载安装（支持镜像回退与 SHA-256 校验，升级后永久保留已导入的 `runtime/` 与 `GameSub/`）。
+3. **后续软件内一键升级**：VeyraMod 启动后自动检查本仓库新版本，支持 3/4 段版本号（如 `2.2.6.2-mod`），检测到更新后可在顶部提示条或 **设置 → 关于** 一键自动下载安装（支持镜像回退与 SHA-256 校验，升级后永久保留已导入的 `runtime/` 与 `GameSub/`）。
 
 <details>
 <summary>查看手动目录结构对照（仅手动拷贝用户需要）</summary>
@@ -145,7 +145,16 @@ D:\Game\VeyraMod\
 - **内置定制 GameSub HUD**：优先使用 VeyraMod 内置精修歌词与毛玻璃警频 HUD，导入或更新离线字幕包不会覆盖自定义样式，同时完全兼容用户放入 `GameSub/ui/hud-layout.json` 的自定义布局。
 - **聚焦常用片源**：保留本地视频、采集卡、屏幕捕获、极简 / 专业列表 / 节点 / 调色 / 导出全管线，精简冗余串流、赞助与推广入口。
 
-### 最新更新 · `2.2.6.1-mod`
+### 最新更新 · `2.2.6.2-mod`
+- **软件内自动更新可靠性彻底修复**：
+  - **独立硬超时看门狗**：为校验清单获取新增 **8 秒**独立 `QTimer` 硬超时（镜像超时自动切回 GitHub 直连，直连超时自动跳过清单进入安装包下载并保留 PE 头校验），为安装包下载新增 **20 秒无数据**看门狗（每收到数据自动续期），解决 Qt 6.8.3 + Schannel 经代理重定向时永久卡死在「正在获取校验清单…」的问题；
+  - **隔离下载连接池，修复取消后重下无效**：更新下载改用独立 `downloadNetwork_`，每次重下、取消、超时或镜像回退都会清理连接/访问缓存并重建实例，关闭 HTTP/2 复用（`Http2AllowedAttribute = false`）并加入 `downloadGeneration_` 世代保护，彻底避免复用被中止的异常通道；
+  - **完整诊断日志与检查反馈**：补全 `[auto-update]` 全生命周期日志；手动在「设置 → 关于」点「检查」发现新版本时新增 `VToast` 提示反馈。
+- *（从 `2.2.5.3-mod` 及更早版本直接覆盖升级即可，已完整包含 `2.2.6.1-mod` 融合的上游 Veyra `v2.2.6`、LocalizationPlus `v2.2.6.1` 警情修复与启动音乐等全部功能，自动保留已导入运行库、四库字幕与个人设置。）*
+
+<details>
+<summary>查看历史版本更新 · 2.2.6.1-mod</summary>
+
 - **完整融合上游 Veyra `v2.2.6` 核心升级**：
   - **VFG 补帧 DirectML 图构建与 AMD SM 6.6 加速**：新增 `VfgDmlGraphBuilder` 与 5 个 SM 6.6 着色器（修复无 AMD DML SDK 环境的 CI `#else` 存根签名），进一步提升 AMD/Intel/NVIDIA 兼容与吞吐效率；
   - **GTA 6 HUD 与小地图保护**：新增 `HudLockVfgLayout` / `HudLockVfgCompose` 补帧保护管线与独立标注；
@@ -158,6 +167,8 @@ D:\Game\VeyraMod\
 - **保留 VeyraMod 专属特性与细节改进**：
   - 完整保留 **启动音乐（`StartupMusic`）**、独立日落 `wordmark-dusk` / `DuskIntro`、钛金属镜头图标、`VToast` / `VMenu` / `VSelect` 现代极简浮层与全部个性化设置；
   - 新增超分「直通未生效」原因提示（如 2K 源匹配 2K 目标无需放大时在状态说明中给出明确解释）。
+
+</details>
 
 <details>
 <summary>查看历史版本更新 · 2.2.5.3-mod</summary>

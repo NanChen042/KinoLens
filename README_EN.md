@@ -23,7 +23,7 @@
 </p>
 
 <p>
-  <b>Version: <code>2.2.6.1-mod</code></b> · Windows 11 x64 · DirectX 12 · NVIDIA &amp; AMD · Updated: <b>2026-12-20</b>
+  <b>Version: <code>2.2.6.2-mod</code></b> · Windows 11 x64 · DirectX 12 · NVIDIA &amp; AMD · Updated: <b>2026-12-21</b>
 </p>
 
 <sub>Independent customized distribution · Built atop open-source Veyra &amp; LocalizationPlus</sub>
@@ -66,7 +66,7 @@ Open-source CI builds exclude proprietary vendor GPU runtimes (`runtime/`) and t
 #### Import Steps & Tips
 1. **One-click importer**: Open VeyraMod → **Settings → Components & Licenses → Import Folder…**, then select the extracted folder. VeyraMod automatically locates `runtime/` (including nested `app\runtime\`), `runtime_local/`, and `GameSub/`, runs `gamesub.prepare_resources`, and generates `GameSub/update-version.json`. After restarting, you can safely delete the temporary downloaded files.
 2. **Capture-card audio permission tip**: If capture-card video plays normally but GameSub reports no matchable PCM audio, enable Windows **Settings → Privacy & security → Microphone → Let desktop apps access your microphone** and restart VeyraMod.
-3. **In-app silent upgrades**: VeyraMod automatically checks `NanChen042/VeyraMod` for new 3- or 4-segment releases (e.g. `2.2.6.1-mod`), with progress bar, mirror fallback, SHA-256 verification, and silent upgrade preserving `runtime/` and `GameSub/`.
+3. **In-app silent upgrades**: VeyraMod automatically checks `NanChen042/VeyraMod` for new 3- or 4-segment releases (e.g. `2.2.6.2-mod`), with progress bar, mirror fallback, SHA-256 verification, and silent upgrade preserving `runtime/` and `GameSub/`.
 
 <details>
 <summary>Manual folder layout reference (optional)</summary>
@@ -137,7 +137,7 @@ D:\Game\VeyraMod\
 
 ---
 
-## Highlights & Latest Update (`2.2.6.1-mod`)
+## Highlights & Latest Update (`2.2.6.2-mod`)
 
 ### VeyraMod Customizations
 - **Complete Brand & Data Isolation**: Isolated data, caches, screenshots, recordings, and startup registry keys (`%LOCALAPPDATA%\VeyraMod`, `runtime_local/user-data-veyramod`, `Pictures/VeyraMod`, `Videos/VeyraMod`).
@@ -145,7 +145,16 @@ D:\Game\VeyraMod\
 - **Built-In Refined GameSub HUD**: Prioritizes VeyraMod's custom lyrics and obsidian-glass police HUD so imported packs or plugin updates never overwrite your HUD look while preserving custom `GameSub/ui/hud-layout.json` files.
 - **Streamlined Sources**: Focuses on local video, capture cards, screen capture, Minimal/List/Nodes/Color/Export workflows without sponsor or external streaming clutter.
 
-### Latest Update · `2.2.6.1-mod`
+### Latest Update · `2.2.6.2-mod`
+- **In-App Auto-Updater Reliability Fixes**:
+  - **Independent Hard Watchdog Timers**: Added an **8 s** hard `QTimer` deadline for checksum fetching (falling back to GitHub direct or skipping cleanly to installer download with PE header verification) and a **20 s** no-data stall watchdog for installer downloads, fixing permanent hangs on Qt 6.8.3 + Schannel proxy redirects;
+  - **Isolated Download Connection Pool**: Uses a dedicated `downloadNetwork_` torn down and rebuilt with `clearConnectionCache` / `clearAccessCache` on retry, cancel, timeout, or fallback, disables HTTP/2 reuse (`Http2AllowedAttribute = false`), and adds a `downloadGeneration_` guard so cancelled/stale replies never interfere with retries;
+  - **Lifecycle Diagnostics & Feedback**: Added `[auto-update]` diagnostic logs across the download lifecycle and a `VToast` notification when manual checks in **Settings → About** discover a new release.
+- *(Users on `2.2.5.3-mod` or earlier can upgrade directly to `2.2.6.2-mod` in place — it includes everything from `2.2.6.1-mod` while automatically preserving imported runtimes, GameSub databases, and preferences.)*
+
+<details>
+<summary>Previous update · 2.2.6.1-mod</summary>
+
 - **Merged Upstream Veyra `v2.2.6` Core Improvements**:
   - **VFG DirectML Graph Builder & AMD SM 6.6 Kernels**: Added `VfgDmlGraphBuilder` and 5 SM 6.6 shaders (and fixed the CI `#else` stub signature for builds without AMD DML SDK);
   - **GTA 6 HUD & Minimap Protection**: Added `HudLockVfgLayout` / `HudLockVfgCompose` frame-generation protection shaders;
@@ -158,6 +167,8 @@ D:\Game\VeyraMod\
 - **Preserved VeyraMod Customizations & Polish**:
   - Retained **Startup Music (`StartupMusic`)**, independent Dusk `wordmark-dusk` / `DuskIntro`, Titanium Cinema Lens icon, minimalist `VToast` / `VMenu` / `VSelect`, and all isolated preferences;
   - Added an explicit SR passthrough explanation hint in `Status.cpp` when a source already matches the target resolution (e.g., 2K → 2K).
+
+</details>
 
 <details>
 <summary>Previous update · 2.2.5.3-mod</summary>
