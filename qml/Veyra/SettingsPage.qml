@@ -2355,8 +2355,22 @@ VPage {
                                 if (!updateGroup.manualUpdateCheckPending) return
                                 updateGroup.manualUpdateCheckPending = false
                                 if (result === "available" && veyra.updates.latestVersion.length > 0) {
-                                    root.notice(qsTr("发现新版本 %1，请点击「立即下载并更新」").arg(veyra.updates.latestVersion), false)
+                                    if (veyra.updates.updateReady)
+                                        root.notice(qsTr("新版本 %1 已下载就绪，可立即重启更新").arg(veyra.updates.latestVersion), false)
+                                    else if (veyra.updates.downloading)
+                                        root.notice(qsTr("发现新版本 %1，正在后台自动下载…").arg(veyra.updates.latestVersion), false)
+                                    else
+                                        root.notice(qsTr("发现新版本 %1，请点击「立即下载并更新」").arg(veyra.updates.latestVersion), false)
                                 }
+                            }
+                        }
+                        VRow {
+                            label: qsTr("后台自动下载更新")
+                            hint: qsTr("检测到新版本后在后台静默下载并校验，完成后仅提示「立即重启」，支持断流自动续传。")
+                            VSwitch {
+                                objectName: "set-update-auto-download"
+                                checked: veyra.preferences.autoDownloadUpdates !== false
+                                onToggled: checked => veyra.setPreference("autoDownloadUpdates", checked)
                             }
                         }
                         VRow {
@@ -2376,7 +2390,10 @@ VPage {
                         }
                         VRow {
                             label: qsTr("检查更新")
-                            hint: veyra.updates.downloading
+                            hint: veyra.updates.updateReady
+                                  ? qsTr("新版本 %1 已下载并校验完成，点击立即重启即可静默覆盖更新，自动保留运行库与字幕库")
+                                        .arg(veyra.updates.latestVersion)
+                                  : veyra.updates.downloading
                                   ? (veyra.updates.downloadStatus || qsTr("正在下载更新包…"))
                                   : veyra.updates.latestVersion.length > 0
                                   ? (veyra.updates.installerAvailable && veyra.updates.installerSizeText.length > 0
@@ -2388,7 +2405,7 @@ VPage {
                                 spacing: 6
                                 VButton {
                                     objectName: "set-update-check"
-                                    visible: !veyra.updates.downloading
+                                    visible: !veyra.updates.downloading && !veyra.updates.updateReady
                                     text: veyra.updates.checking ? qsTr("检查中…") : qsTr("检查")
                                     loading: veyra.updates.checking
                                     enabled: !veyra.updates.checking
@@ -2399,11 +2416,15 @@ VPage {
                                 }
                                 VButton {
                                     objectName: "set-update-install"
-                                    visible: veyra.updates.latestVersion.length > 0 && veyra.updates.installerAvailable && !veyra.updates.downloading
+                                    visible: veyra.updates.updateReady
+                                        || (veyra.updates.latestVersion.length > 0 && veyra.updates.installerAvailable && !veyra.updates.downloading)
                                     primary: true
-                                    iconName: "import"
-                                    text: qsTr("立即下载并更新")
-                                    onClicked: veyra.updates.downloadAndInstall()
+                                    iconName: veyra.updates.updateReady ? "refresh" : "import"
+                                    text: veyra.updates.updateReady ? qsTr("立即重启并更新") : qsTr("立即下载并更新")
+                                    onClicked: {
+                                        if (veyra.updates.updateReady) veyra.updates.applyDownloadedUpdate()
+                                        else veyra.updates.downloadAndInstall()
+                                    }
                                 }
                                 VButton {
                                     objectName: "set-update-cancel"

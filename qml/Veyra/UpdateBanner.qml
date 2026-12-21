@@ -8,10 +8,12 @@ Rectangle {
     property real coverRadius: 10
     property string version: ""
     property bool canAutoUpdate: false
+    property bool updateReady: false
     property bool shown: false
     property real maxWidth: 520
     signal openRequested()
     signal updateNowRequested()
+    signal restartToUpdateRequested()
     TextMetrics {
         id: messageMetrics
         font: message.font
@@ -30,7 +32,8 @@ Rectangle {
         Behavior on y { NumberAnimation { duration: Theme.d(240); easing.type: Easing.OutCubic } }
     }
     Behavior on opacity { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
-    function show(value) { version = value; shown = true; dismissTimer.restart() }
+    function show(value) { version = value; updateReady = false; shown = true; dismissTimer.restart() }
+    function showReady(value) { version = value; updateReady = true; shown = true; dismissTimer.stop() }
     function dismiss() { shown = false; dismissTimer.stop() }
     // One-shot only: idle UI and playback render rates are unchanged.
     Timer { id: dismissTimer; interval: 10000; onTriggered: banner.shown = false }
@@ -55,7 +58,9 @@ Rectangle {
         anchors.right: actionRow.left
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
-        text: banner.canAutoUpdate
+        text: banner.updateReady
+            ? qsTr("新版本 %1 已下载就绪，重启即可完成更新").arg(banner.version)
+            : banner.canAutoUpdate
             ? qsTr("发现新版本 %1，支持一键自动更新").arg(banner.version)
             : qsTr("发现新版本 %1，点击查看更新").arg(banner.version)
         color: Theme.t1
@@ -74,11 +79,15 @@ Rectangle {
         spacing: 4
         VButton {
             objectName: "update-install-now"
-            visible: banner.canAutoUpdate
+            visible: banner.updateReady || banner.canAutoUpdate
             primary: true
             implicitHeight: 26
-            text: qsTr("立即更新")
-            onClicked: { banner.updateNowRequested(); banner.dismiss() }
+            text: banner.updateReady ? qsTr("立即重启") : qsTr("立即更新")
+            onClicked: {
+                if (banner.updateReady) banner.restartToUpdateRequested()
+                else banner.updateNowRequested()
+                banner.dismiss()
+            }
         }
         VButton {
             id: closeButton

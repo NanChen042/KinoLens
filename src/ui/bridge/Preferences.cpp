@@ -436,7 +436,7 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
                                    "subtitleSecondLanguage", "audioForceStereo", "captureAudioMonitor", "captureHdmiPassthrough", "holdCompare",
                                    "magewellLowLatency", "blackmagicNativeCapture", "captureShowAllFrameRates", "cinePillHidden", "exportStopsPlayback", "obsGameCapture", "autoResume", "startFullscreen", "fullscreenMemoryProtection", "prewarmEnhancement", "prewarmNgxCore", "processAtDisplaySize", "hdrFgCompatibility", "computeOnMonitorGpu", "deinterlace", "networkAutoReconnect",
                                    // 设置 → 外观 → 启动动画 / 启动音乐 / 剔除遮罩（2.1.9）
-                                   "introAnimation", "introMusic", "exclusionOverlay", "fullscreenFrameStats",
+                                   "introAnimation", "introMusic", "exclusionOverlay", "fullscreenFrameStats", "autoDownloadUpdates",
                                    "sourcePresetMemory", "playlistPinned", "fgBorderGuard", "fgAntiFlicker", "amdFlowPyramid", "amdFlowObject",
                                    "vfgPerfOptimized", "fsr4Win10Unlock", "autoWindowsHdr", "proMetersCollapsed", "proMetersExpanded",
                                    // Node canvas: left-drag pan for a keyboard or trackpad with no middle button.
@@ -622,6 +622,10 @@ void QmlPlayerBridge::applyPreference(const QString& key) {
     if (key == QLatin1String("updateDownloadRoute")) {
         const auto route = portable::parseDownloadRoute(impl_->prefString("updateDownloadRoute"));
         static_cast<UpdateChecker*>(updates_)->setDownloadRoute(route.value_or(portable::DownloadRoute::GitHub));
+        return;
+    }
+    if (key == QLatin1String("autoDownloadUpdates")) {
+        static_cast<UpdateChecker*>(updates_)->setAutoDownload(impl_->prefBool("autoDownloadUpdates", true));
         return;
     }
     if(key==QLatin1String("virtualCameraFps")&&virtualCameraEnabled())setVirtualCameraEnabled(true);

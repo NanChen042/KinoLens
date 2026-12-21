@@ -230,6 +230,7 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
     // Before anything opens: the renderer reads the output choice at start().
     applyPreference(QStringLiteral("language"));
     applyPreference(QStringLiteral("updateDownloadRoute"));
+    applyPreference(QStringLiteral("autoDownloadUpdates"));
     applyPreference(QStringLiteral("audioDevice"));
     applyPreference(QStringLiteral("audioForceStereo"));
     applyPreference(QStringLiteral("magewellLowLatency"));

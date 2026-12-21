@@ -109,6 +109,10 @@ void UpdateChecker::setDownloadRoute(veyra::portable::DownloadRoute route) {
     portable_.setDownloadRoute(route);
 }
 
+void UpdateChecker::setAutoDownload(bool enabled) {
+    autoDownloadEnabled_ = enabled;
+}
+
 void UpdateChecker::check(bool manual) {
     // A private player must not be replaced by an official update without GameSub.
     if (currentVersion_.endsWith(QLatin1String("-RadioSub")) || currentVersion_.contains(QLatin1String("-GameSub-"))) return;
@@ -176,12 +180,17 @@ void UpdateChecker::finish() {
             || remote.segmentCount() < 3 || remote.segmentCount() > 4 || !validUrl) {
             failure_ = QStringLiteral("invalid-release");
         } else if (QVersionNumber::compare(remote, local) > 0) {
+            const bool versionChanged = (latestVersion_ != remote.toString());
             latestVersion_ = remote.toString();
             releaseUrl_ = url;
             installerName_.clear();
             installerUrl_ = QUrl{};
             checksumsUrl_ = QUrl{};
             installerBytes_ = 0;
+            if (versionChanged) {
+                updateReady_ = false;
+                downloadFinalPath_.clear();
+            }
 
             const QString expectedPrefix = u'/' + slug + QStringLiteral("/releases/download/");
             const auto assets = obj.value(QStringLiteral("assets")).toArray();
@@ -205,6 +214,14 @@ void UpdateChecker::finish() {
 
             emit releaseChanged();
             emit updateAvailable(latestVersion_);
+            if (installerAvailable()) {
+                if (checkCachedReadyInstaller()) {
+                    emit downloadChanged();
+                    emit updateReadyForRestart(latestVersion_);
+                } else if (autoDownloadEnabled_ && !downloading_) {
+                    beginDownload(true);
+                }
+            }
             result = QStringLiteral("available");
         } else {
             latestVersion_.clear();
@@ -213,7 +230,10 @@ void UpdateChecker::finish() {
             installerUrl_ = QUrl{};
             checksumsUrl_ = QUrl{};
             installerBytes_ = 0;
+            updateReady_ = false;
+            downloadFinalPath_.clear();
             emit releaseChanged();
+            emit downloadChanged();
             if (manual_) emit notice(tr("当前已是最新版本"), false);
             result = QStringLiteral("current");
         }
@@ -302,12 +322,77 @@ void UpdateChecker::setBusyReasonProvider(std::function<QString()> provider) {
 }
 
 void UpdateChecker::downloadAndInstall() {
-    if (downloading_) return;
+    if (updateReady_) {
+        applyDownloadedUpdate();
+        return;
+    }
+    if (downloading_) {
+        if (downloadSilent_) {
+            downloadSilent_ = false;
+            qInfo().noquote() << "[auto-update] promoted background download to foreground";
+            emit downloadChanged();
+        }
+        return;
+    }
     if (!installerAvailable()) {
         openRelease();
         return;
     }
-    if (busyReasonProvider_) {
+    if (checkCachedReadyInstaller()) {
+        emit downloadChanged();
+        applyDownloadedUpdate();
+        return;
+    }
+    beginDownload(false);
+}
+
+bool UpdateChecker::verifyLocalInstaller(const QString& path, const QString& expectedSha256, QString* computedSha256) const {
+    QFile f(path);
+    if (!f.exists() || f.size() < 1024 * 1024) return false;
+    if (!f.open(QIODevice::ReadOnly)) return false;
+    if (f.read(2) != QByteArray("MZ", 2)) return false;
+    f.seek(0);
+    QCryptographicHash hasher(QCryptographicHash::Sha256);
+    while (!f.atEnd()) {
+        const QByteArray buf = f.read(1024 * 1024);
+        if (buf.isEmpty()) break;
+        hasher.addData(buf);
+    }
+    const QString actual = QString::fromLatin1(hasher.result().toHex()).toLower();
+    if (computedSha256) *computedSha256 = actual;
+    if (!expectedSha256.isEmpty() && actual != expectedSha256.toLower()) return false;
+    return true;
+}
+
+bool UpdateChecker::checkCachedReadyInstaller() {
+    if (!installerAvailable()) return false;
+    const QString tempBase = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+    const QString updateDir = QDir(tempBase).filePath(QStringLiteral("VeyraMod-Updates"));
+    const QString finalPath = QDir(updateDir).filePath(installerName_);
+    const QString sidecarPath = finalPath + QStringLiteral(".sha256");
+    if (!QFileInfo::exists(finalPath)) return false;
+    if (installerBytes_ > 0 && QFileInfo(finalPath).size() != installerBytes_) return false;
+    QString expected;
+    QFile sidecar(sidecarPath);
+    if (sidecar.open(QIODevice::ReadOnly)) {
+        expected = QString::fromLatin1(sidecar.read(128)).trimmed().toLower();
+        sidecar.close();
+    } else if (checksumsUrl_.isValid()) {
+        return false;
+    }
+    if (!verifyLocalInstaller(finalPath, expected)) return false;
+    downloadFinalPath_ = finalPath;
+    updateReady_ = true;
+    downloading_ = false;
+    downloadPercent_ = 100;
+    downloadStatus_ = tr("新版本 %1 已就绪，重启即可更新").arg(latestVersion_);
+    qInfo().noquote() << "[auto-update] cached installer verified ready:" << installerName_;
+    return true;
+}
+
+void UpdateChecker::beginDownload(bool silentBackground) {
+    if (downloading_ || !installerAvailable()) return;
+    if (!silentBackground && busyReasonProvider_) {
         const QString reason = busyReasonProvider_();
         if (!reason.isEmpty()) {
             emit notice(reason, true);
@@ -317,19 +402,27 @@ void UpdateChecker::downloadAndInstall() {
     const QString tempBase = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
     const QString updateDir = QDir(tempBase).filePath(QStringLiteral("VeyraMod-Updates"));
     if (!QDir().mkpath(updateDir)) {
-        emit notice(tr("无法创建临时更新目录，请检查磁盘权限"), true);
+        if (!silentBackground) emit notice(tr("无法创建临时更新目录，请检查磁盘权限"), true);
         return;
     }
     downloadFinalPath_ = QDir(updateDir).filePath(installerName_);
     downloadPartPath_ = downloadFinalPath_ + QStringLiteral(".part");
     ++downloadGeneration_;
+    downloadSilent_ = silentBackground;
+    updateReady_ = false;
     downloadCancelled_ = false;
+    downloadResumeAttempts_ = 0;
+    downloadResumeOffset_ = 0;
+    speedSampleBytes_ = 0;
+    speedBytesPerSec_ = 0.0;
+    speedTimer_.invalidate();
     expectedSha256_.clear();
     downloading_ = true;
     downloadPercent_ = 0;
-    downloadStatus_ = tr("正在准备下载更新包…");
+    downloadStatus_ = silentBackground ? tr("正在后台下载更新包…") : tr("正在准备下载更新包…");
     ensureDownloadNetwork(true);
     qInfo().noquote() << "[auto-update] start"
+                      << "mode=" << (silentBackground ? "background" : "foreground")
                       << "version=" << latestVersion_
                       << "route=" << routeLabel(route_)
                       << "file=" << installerName_
@@ -339,7 +432,7 @@ void UpdateChecker::downloadAndInstall() {
     if (checksumsUrl_.isValid()) {
         fetchChecksums(route_);
     } else {
-        startInstallerDownload(route_);
+        startInstallerDownload(route_, false);
     }
 }
 
@@ -347,6 +440,7 @@ void UpdateChecker::cancelDownload() {
     if (!downloading_) return;
     ++downloadGeneration_;
     downloadCancelled_ = true;
+    downloadSilent_ = false;
     qInfo().noquote() << "[auto-update] cancelled by user";
     resetDownloadState(true);
     emit downloadChanged();
@@ -394,7 +488,7 @@ void UpdateChecker::fetchChecksums(veyra::portable::DownloadRoute route) {
         if (downloadCancelled_) return;
         if (!data.isEmpty()) {
             expectedSha256_ = parseExpectedSha256(data, installerName_);
-            startInstallerDownload(route);
+            startInstallerDownload(route, false);
             return;
         }
         if (route != veyra::portable::DownloadRoute::GitHub) {
@@ -404,7 +498,7 @@ void UpdateChecker::fetchChecksums(veyra::portable::DownloadRoute route) {
         }
         // Checksums unavailable; still proceed with installer download + PE header verification.
         qWarning().noquote() << "[auto-update] checksums unavailable, proceeding with PE check only";
-        startInstallerDownload(route_);
+        startInstallerDownload(route_, false);
     });
     armDownloadDeadline(8000, [this, route] {
         if (!checksumReply_) return;
@@ -418,12 +512,12 @@ void UpdateChecker::fetchChecksums(veyra::portable::DownloadRoute route) {
         if (route != veyra::portable::DownloadRoute::GitHub) {
             fetchChecksums(veyra::portable::DownloadRoute::GitHub);
         } else {
-            startInstallerDownload(route_);
+            startInstallerDownload(route_, false);
         }
     });
 }
 
-void UpdateChecker::startInstallerDownload(veyra::portable::DownloadRoute route) {
+void UpdateChecker::startInstallerDownload(veyra::portable::DownloadRoute route, bool resume) {
     downloadDeadline_.stop();
     if (downloadReply_) {
         downloadReply_->disconnect(this);
@@ -432,40 +526,81 @@ void UpdateChecker::startInstallerDownload(veyra::portable::DownloadRoute route)
         downloadReply_ = nullptr;
     }
     if (downloadFile_.isOpen()) downloadFile_.close();
-    QFile::remove(downloadPartPath_);
+
+    qint64 existingSize = 0;
+    if (resume && QFileInfo::exists(downloadPartPath_)) {
+        existingSize = QFileInfo(downloadPartPath_).size();
+        if (installerBytes_ > 0 && existingSize >= installerBytes_) existingSize = 0;
+    }
+    downloadResumeOffset_ = existingSize;
+    if (existingSize == 0) QFile::remove(downloadPartPath_);
+
     downloadFile_.setFileName(downloadPartPath_);
-    if (!downloadFile_.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+    const QIODevice::OpenMode mode = existingSize > 0
+        ? (QIODevice::WriteOnly | QIODevice::Append)
+        : (QIODevice::WriteOnly | QIODevice::Truncate);
+    if (!downloadFile_.open(mode)) {
+        const bool silent = downloadSilent_;
         resetDownloadState(true);
         emit downloadChanged();
-        emit notice(tr("无法写入更新临时文件，请检查磁盘空间"), true);
+        if (!silent) emit notice(tr("无法写入更新临时文件，请检查磁盘空间"), true);
         return;
     }
-    downloadHash_ = std::make_unique<QCryptographicHash>(QCryptographicHash::Sha256);
-    downloadReceived_ = 0;
+    downloadReceived_ = existingSize;
     downloadUsingMirror_ = (route != veyra::portable::DownloadRoute::GitHub);
-    downloadPercent_ = 0;
-    downloadStatus_ = downloadUsingMirror_ ? tr("正在通过镜像线路下载更新包…") : tr("正在下载更新包…");
+    speedTimer_.start();
+    speedSampleBytes_ = 0;
+    speedBytesPerSec_ = 0.0;
+    if (installerBytes_ > 0 && downloadReceived_ > 0) {
+        downloadPercent_ = int((std::min)(qint64(99), downloadReceived_ * 100 / installerBytes_));
+    } else if (existingSize == 0) {
+        downloadPercent_ = 0;
+    }
+    downloadStatus_ = existingSize > 0
+        ? tr("正在从 %1 断点续传…").arg(formatMegabytes(existingSize))
+        : (downloadUsingMirror_ ? tr("正在通过镜像线路下载更新包…") : tr("正在下载更新包…"));
     emit downloadChanged();
 
     const QUrl target = applyDownloadRoute(installerUrl_, route);
     QNetworkRequest req(target);
     req.setRawHeader("User-Agent", "VeyraMod-Auto-Updater");
     req.setRawHeader("Accept-Encoding", "identity");
+    if (existingSize > 0) {
+        req.setRawHeader("Range", QByteArray("bytes=") + QByteArray::number(existingSize) + "-");
+    }
     req.setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
     req.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
     req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     req.setMaximumRedirectsAllowed(6);
     req.setTransferTimeout(25000);
-    qInfo().noquote() << "[auto-update] download-installer route=" << routeLabel(route) << "host=" << target.host();
+    qInfo().noquote() << "[auto-update] download-installer route=" << routeLabel(route)
+                      << "host=" << target.host()
+                      << "resumeFrom=" << existingSize
+                      << "attempt=" << downloadResumeAttempts_;
     const uint64_t gen = downloadGeneration_;
     QNetworkReply* expected = ensureDownloadNetwork(false)->get(req);
     downloadReply_ = expected;
     downloadReply_->setReadBufferSize(512 * 1024);
 
-    connect(expected, &QIODevice::readyRead, this, [this, gen, expected] {
+    auto responseChecked = std::make_shared<bool>(false);
+    connect(expected, &QIODevice::readyRead, this, [this, gen, expected, responseChecked] {
         if (gen != downloadGeneration_ || expected != downloadReply_ || !downloadFile_.isOpen()) return;
         const int status = expected->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (status >= 300 && status < 400) return;
+        if (!*responseChecked) {
+            *responseChecked = true;
+            if (downloadResumeOffset_ > 0 && status == 200) {
+                qInfo().noquote() << "[auto-update] server returned 200 ignoring Range, restarting from 0";
+                downloadFile_.close();
+                downloadResumeOffset_ = 0;
+                downloadReceived_ = 0;
+                downloadFile_.setFileName(downloadPartPath_);
+                if (!downloadFile_.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+                    expected->abort();
+                    return;
+                }
+            }
+        }
         const QByteArray chunk = expected->readAll();
         if (chunk.isEmpty()) return;
         downloadDeadline_.start(20000);
@@ -473,18 +608,29 @@ void UpdateChecker::startInstallerDownload(veyra::portable::DownloadRoute route)
             expected->abort();
             return;
         }
-        if (downloadHash_) downloadHash_->addData(chunk);
         downloadReceived_ += chunk.size();
+        speedSampleBytes_ += chunk.size();
+        const qint64 elapsedMs = speedTimer_.elapsed();
+        if (elapsedMs >= 500) {
+            speedBytesPerSec_ = double(speedSampleBytes_) * 1000.0 / double(elapsedMs);
+            speedSampleBytes_ = 0;
+            speedTimer_.restart();
+        }
         const qint64 headerTotal = expected->header(QNetworkRequest::ContentLengthHeader).toLongLong();
-        const qint64 total = headerTotal > 0 ? headerTotal : installerBytes_;
+        const qint64 total = (status == 206 && installerBytes_ > 0)
+            ? installerBytes_
+            : (headerTotal > 0 ? headerTotal + downloadResumeOffset_ : installerBytes_);
+        const QString speedText = speedBytesPerSec_ > 1024.0
+            ? QStringLiteral(" · %1/s").arg(formatMegabytes(qint64(speedBytesPerSec_)))
+            : QString{};
         if (total > 0) {
             const int pct = int((std::min)(qint64(99), downloadReceived_ * 100 / total));
             downloadPercent_ = pct;
-            downloadStatus_ = tr("正在下载更新包 %1 / %2 (%3%)")
+            downloadStatus_ = tr("正在下载更新包 %1 / %2 (%3%)%4")
                 .arg(formatMegabytes(downloadReceived_), formatMegabytes(total))
-                .arg(pct);
+                .arg(pct).arg(speedText);
         } else {
-            downloadStatus_ = tr("正在下载更新包 %1…").arg(formatMegabytes(downloadReceived_));
+            downloadStatus_ = tr("正在下载更新包 %1%2…").arg(formatMegabytes(downloadReceived_), speedText);
         }
         emit downloadChanged();
     });
@@ -497,7 +643,7 @@ void UpdateChecker::startInstallerDownload(veyra::portable::DownloadRoute route)
         finishInstallerDownload();
     });
 
-    armDownloadDeadline(20000, [this] {
+    armDownloadDeadline(20000, [this, route] {
         if (!downloadReply_) return;
         qWarning().noquote() << "[auto-update] installer download stalled (20s no data) received=" << downloadReceived_;
         auto* stale = downloadReply_;
@@ -506,15 +652,22 @@ void UpdateChecker::startInstallerDownload(veyra::portable::DownloadRoute route)
         stale->abort();
         stale->deleteLater();
         if (downloadFile_.isOpen()) downloadFile_.close();
-        if (!downloadPartPath_.isEmpty()) QFile::remove(downloadPartPath_);
         ensureDownloadNetwork(true);
+        if (downloadReceived_ > 0 && downloadResumeAttempts_ < 3) {
+            ++downloadResumeAttempts_;
+            startInstallerDownload(route, true);
+            return;
+        }
+        if (!downloadPartPath_.isEmpty()) QFile::remove(downloadPartPath_);
         if (downloadUsingMirror_) {
             qInfo().noquote() << "[auto-update] stalled on mirror, falling back to GitHub direct";
-            startInstallerDownload(veyra::portable::DownloadRoute::GitHub);
+            downloadResumeAttempts_ = 0;
+            startInstallerDownload(veyra::portable::DownloadRoute::GitHub, false);
         } else {
+            const bool silent = downloadSilent_;
             resetDownloadState(true);
             emit downloadChanged();
-            emit notice(tr("更新包下载超时，请检查网络或切换下载线路后重试"), true);
+            if (!silent) emit notice(tr("更新包下载超时，请检查网络或切换下载线路后重试"), true);
         }
     });
 }
@@ -533,93 +686,128 @@ void UpdateChecker::finishInstallerDownload() {
     const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     const auto err = reply->error();
     const QString errStr = reply->errorString();
-    const bool ok = (err == QNetworkReply::NoError) && (status == 200);
+    const bool ok = (err == QNetworkReply::NoError) && (status == 200 || status == 206);
     if (ok && downloadFile_.isOpen()) {
         const QByteArray tail = reply->readAll();
         if (!tail.isEmpty()) {
             downloadFile_.write(tail);
-            if (downloadHash_) downloadHash_->addData(tail);
             downloadReceived_ += tail.size();
         }
+    }
+    if (downloadFile_.isOpen()) {
+        downloadFile_.flush();
+        downloadFile_.close();
     }
     reply->deleteLater();
     qInfo().noquote() << "[auto-update] installer finished status=" << status
                       << "err=" << int(err) << "received=" << downloadReceived_
                       << (err != QNetworkReply::NoError ? errStr : QString{});
 
-    if (!ok || downloadReceived_ < 1024 * 1024) {
+    const bool incomplete = (installerBytes_ > 0 && downloadReceived_ < installerBytes_);
+    if (!ok || downloadReceived_ < 1024 * 1024 || incomplete) {
+        if (downloadReceived_ > 0 && downloadResumeAttempts_ < 3) {
+            ++downloadResumeAttempts_;
+            ensureDownloadNetwork(true);
+            startInstallerDownload(downloadUsingMirror_ ? route_ : veyra::portable::DownloadRoute::GitHub, true);
+            return;
+        }
         if (downloadUsingMirror_) {
             qInfo().noquote() << "[auto-update] mirror download failed, falling back to GitHub direct";
+            downloadResumeAttempts_ = 0;
             ensureDownloadNetwork(true);
-            startInstallerDownload(veyra::portable::DownloadRoute::GitHub);
+            startInstallerDownload(veyra::portable::DownloadRoute::GitHub, false);
             return;
         }
+        const bool silent = downloadSilent_;
         resetDownloadState(true);
         emit downloadChanged();
-        emit notice(tr("更新包下载失败，可尝试在设置中切换下载线路或手动前往发布页下载"), true);
+        if (!silent) emit notice(tr("更新包下载失败，可尝试在设置中切换下载线路或手动前往发布页下载"), true);
         return;
     }
 
-    downloadFile_.flush();
-    downloadFile_.close();
-
-    // Verify PE executable header ("MZ") and optional SHA-256 digest.
-    QFile checkFile(downloadPartPath_);
-    const bool validPe = checkFile.open(QIODevice::ReadOnly) && checkFile.read(2) == QByteArray("MZ", 2);
-    checkFile.close();
-    if (!validPe) {
-        if (downloadUsingMirror_) {
-            ensureDownloadNetwork(true);
-            startInstallerDownload(veyra::portable::DownloadRoute::GitHub);
-            return;
-        }
-        resetDownloadState(true);
-        emit downloadChanged();
-        emit notice(tr("下载的安装包格式异常，请稍后重试或前往发布页下载"), true);
-        return;
-    }
-
-    if (!expectedSha256_.isEmpty() && downloadHash_) {
-        const QString actual = QString::fromLatin1(downloadHash_->result().toHex()).toLower();
-        if (actual != expectedSha256_) {
+    // Verify full-file PE executable header ("MZ") and SHA-256 digest from disk.
+    QString actualSha;
+    if (!verifyLocalInstaller(downloadPartPath_, expectedSha256_, &actualSha)) {
+        const bool peOk = verifyLocalInstaller(downloadPartPath_, {});
+        if (!peOk) {
             if (downloadUsingMirror_) {
-                qWarning().noquote() << "[auto-update] mirror SHA-256 mismatch, falling back to GitHub direct";
+                downloadResumeAttempts_ = 0;
                 ensureDownloadNetwork(true);
-                if (checksumsUrl_.isValid()) {
-                    fetchChecksums(veyra::portable::DownloadRoute::GitHub);
-                } else {
-                    startInstallerDownload(veyra::portable::DownloadRoute::GitHub);
-                }
+                startInstallerDownload(veyra::portable::DownloadRoute::GitHub, false);
                 return;
             }
+            const bool silent = downloadSilent_;
             resetDownloadState(true);
             emit downloadChanged();
-            emit notice(tr("更新包 SHA-256 校验失败，已自动丢弃，请重试"), true);
+            if (!silent) emit notice(tr("下载的安装包格式异常，请稍后重试或前往发布页下载"), true);
             return;
         }
+        if (downloadUsingMirror_) {
+            qWarning().noquote() << "[auto-update] mirror SHA-256 mismatch, falling back to GitHub direct";
+            downloadResumeAttempts_ = 0;
+            ensureDownloadNetwork(true);
+            if (checksumsUrl_.isValid()) {
+                fetchChecksums(veyra::portable::DownloadRoute::GitHub);
+            } else {
+                startInstallerDownload(veyra::portable::DownloadRoute::GitHub, false);
+            }
+            return;
+        }
+        const bool silent = downloadSilent_;
+        resetDownloadState(true);
+        emit downloadChanged();
+        if (!silent) emit notice(tr("更新包 SHA-256 校验失败，已自动丢弃，请重试"), true);
+        return;
     }
 
     QFile::remove(downloadFinalPath_);
     if (!QFile::rename(downloadPartPath_, downloadFinalPath_)) {
+        const bool silent = downloadSilent_;
         resetDownloadState(true);
         emit downloadChanged();
-        emit notice(tr("准备安装文件失败，请检查临时目录权限"), true);
+        if (!silent) emit notice(tr("准备安装文件失败，请检查临时目录权限"), true);
         return;
     }
 
+    if (!actualSha.isEmpty()) {
+        QFile sidecar(downloadFinalPath_ + QStringLiteral(".sha256"));
+        if (sidecar.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            sidecar.write(actualSha.toLatin1());
+            sidecar.close();
+        }
+    }
+
+    const bool wasSilent = downloadSilent_;
+    downloadSilent_ = false;
+    downloading_ = false;
+    updateReady_ = true;
+    downloadPercent_ = 100;
+    downloadStatus_ = tr("新版本 %1 已就绪，重启即可更新").arg(latestVersion_);
+    qInfo().noquote() << "[auto-update] installer ready version=" << latestVersion_ << "silent=" << wasSilent;
+    emit downloadChanged();
+
+    if (wasSilent) {
+        emit updateReadyForRestart(latestVersion_);
+        return;
+    }
+    applyDownloadedUpdate();
+}
+
+void UpdateChecker::applyDownloadedUpdate() {
+    if (!verifyLocalInstaller(downloadFinalPath_, {})) {
+        updateReady_ = false;
+        emit downloadChanged();
+        if (installerAvailable()) beginDownload(false);
+        else openRelease();
+        return;
+    }
     if (busyReasonProvider_) {
         const QString reason = busyReasonProvider_();
         if (!reason.isEmpty()) {
-            resetDownloadState(false);
-            emit downloadChanged();
             emit notice(reason, true);
             return;
         }
     }
-
-    downloadPercent_ = 100;
-    downloadStatus_ = tr("正在启动安装程序并重启…");
-    emit downloadChanged();
 
     const QString installDir = QDir::toNativeSeparators(QCoreApplication::applicationDirPath());
 #ifdef _WIN32
@@ -635,8 +823,6 @@ void UpdateChecker::finishInstallerDownload() {
     sei.nShow = SW_SHOWNORMAL;
     if (!ShellExecuteExW(&sei)) {
         const DWORD err = GetLastError();
-        resetDownloadState(false);
-        emit downloadChanged();
         if (err == ERROR_CANCELLED) {
             emit notice(tr("已取消安装更新"), false);
         } else {
@@ -655,14 +841,12 @@ void UpdateChecker::finishInstallerDownload() {
         QStringLiteral("/AUTOSTART=1")
     };
     if (!QProcess::startDetached(downloadFinalPath_, args)) {
-        resetDownloadState(false);
-        emit downloadChanged();
         emit notice(tr("无法启动安装程序，请手动前往发布页下载更新"), true);
         return;
     }
 #endif
 
-    emit notice(tr("已启动自动更新，VeyraMod 将自动关闭并在升级完成后重新启动"), false);
-    QTimer::singleShot(400, this, [] { QCoreApplication::quit(); });
+    emit notice(tr("正在重启并应用更新…"), false);
+    QTimer::singleShot(350, this, [] { QCoreApplication::quit(); });
 }
 }

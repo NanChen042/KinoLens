@@ -1541,6 +1541,7 @@ Window {
         anchors.horizontalCenter: parent.horizontalCenter
         maxWidth: root.width - 32
         canAutoUpdate: veyra.updates.installerAvailable === true
+        updateReady: veyra.updates.updateReady === true
         onOpenRequested: {
             root.settingsSection = "about"
             if (root.settingsPage) root.settingsPage.section = "about"
@@ -1552,10 +1553,17 @@ Window {
             root.goPage("set")
             veyra.updates.downloadAndInstall()
         }
+        onRestartToUpdateRequested: veyra.updates.applyDownloadedUpdate()
     }
     Connections {
         target: veyra.updates
-        function onUpdateAvailable(version) { updateBanner.show(version) }
+        function onUpdateAvailable(version) {
+            if (veyra.preferences.autoDownloadUpdates === false || !veyra.updates.installerAvailable)
+                updateBanner.show(version)
+        }
+        function onUpdateReadyForRestart(version) {
+            updateBanner.showReady(version)
+        }
     }
     VToast {
         id: toast
