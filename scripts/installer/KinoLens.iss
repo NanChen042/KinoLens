@@ -353,7 +353,7 @@ end;
 
 procedure MigrateLegacyVeyraMod(const AppDir: String);
 var
-  Src, Dst, OldProfile, NewProfile: String;
+  Src, Dst, OldProfile, NewProfile, OldShortcut, OldGroup: String;
   SameDrive: Boolean;
 begin
   MigratedLegacyData := False;
@@ -372,6 +372,21 @@ begin
   if DirExists(Src + '\GameSub') and (not DirExists(Dst + '\GameSub')) then
     if RenameFile(Src + '\GameSub', Dst + '\GameSub') then MigratedLegacyData := True;
 
+  if DirExists(Src + '\runtime_local\amd') and (not DirExists(Dst + '\runtime_local\amd')) then
+  begin
+    ForceDirectories(Dst + '\runtime_local');
+    if RenameFile(Src + '\runtime_local\amd', Dst + '\runtime_local\amd') then MigratedLegacyData := True;
+  end;
+
+  if DirExists(Src + '\runtime_local\intel') and (not DirExists(Dst + '\runtime_local\intel')) then
+  begin
+    ForceDirectories(Dst + '\runtime_local');
+    if RenameFile(Src + '\runtime_local\intel', Dst + '\runtime_local\intel') then MigratedLegacyData := True;
+  end;
+
+  if FileExists(Src + '\release-runtime-manifest.json') and (not FileExists(Dst + '\release-runtime-manifest.json')) then
+    if RenameFile(Src + '\release-runtime-manifest.json', Dst + '\release-runtime-manifest.json') then MigratedLegacyData := True;
+
   OldProfile := Src + '\runtime_local\user-data-veyramod';
   NewProfile := Dst + '\runtime_local\user-data-kinolens';
   if DirExists(OldProfile) and (not DirExists(NewProfile)) then
@@ -379,6 +394,14 @@ begin
     ForceDirectories(Dst + '\runtime_local');
     if RenameFile(OldProfile, NewProfile) then MigratedLegacyData := True;
   end;
+
+  OldShortcut := ExpandConstant('{userdesktop}\VeyraMod.lnk');
+  if FileExists(OldShortcut) then DeleteFile(OldShortcut);
+
+  OldGroup := ExpandConstant('{userprograms}\VeyraMod');
+  if DirExists(OldGroup) then DelTree(OldGroup, True, True, True);
+
+  RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'VeyraMod');
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
