@@ -519,7 +519,10 @@ VPage {
                 anchors.rightMargin: 12
                 spacing: 8
                 VIcon {
-                    name: resume.last.kind === "screen" ? "monitor" : resume.last.kind === "capture" ? "video" : "play"
+                    name: resume.last.kind === "screen" ? "monitor"
+                        : resume.last.kind === "capture" ? "video"
+                        : resume.last.kind === "network" ? "cast"
+                        : "play"
                     size: 14
                     color: Theme.accent
                 }

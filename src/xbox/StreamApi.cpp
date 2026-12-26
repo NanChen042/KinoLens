@@ -32,7 +32,6 @@ std::string text(const json& object, const char* key) {
     return it != object.end() && it->is_string() ? it->get<std::string>() : std::string();
 }
 
-
 struct LocalIceOffer {
     std::vector<std::string> mids;
     std::map<std::string, std::string> ufrags;

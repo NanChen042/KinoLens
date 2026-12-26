@@ -392,7 +392,6 @@ void profileTests() {
     }
 }
 
-
 void iceEnvelopeTests() {
     const std::string host = "test.example";
     auto http = std::make_shared<FakeTransport>();
