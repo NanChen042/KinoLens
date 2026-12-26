@@ -23,7 +23,7 @@
 </p>
 
 <p>
-  <b>Version: <code>2.2.6.3</code></b> · Windows 11 x64 · DirectX 12 · NVIDIA &amp; AMD · Updated: <b>2026-12-21</b>
+  <b>Version: <code>2.2.7</code></b> · Windows 11 x64 · DirectX 12 · NVIDIA &amp; AMD · Updated: <b>2026-12-26</b>
 </p>
 
 <sub>Formerly <b>VeyraMod</b> · Independent brand built atop open-source Veyra &amp; LocalizationPlus</sub>
@@ -33,7 +33,7 @@
 > [!NOTE]
 > **Rebrand & Open-Source Notice**: Formerly known as **`VeyraMod`**, this project is now officially renamed **`KinoLens`** as of **`v2.2.6.3`** (repository renamed to [`NanChen042/KinoLens`](https://github.com/NanChen042/KinoLens); the `-mod` suffix has been retired). **KinoLens** is an independent GPL-3.0 derivative built atop open-source [**Likely7/Veyra-NRVideo**](https://github.com/Likely7/Veyra-NRVideo) and [**liusihang/Veyra-LocalizationPlus**](https://github.com/liusihang/Veyra-LocalizationPlus) and is not affiliated with or endorsed by the upstream authors.
 >
-> **Seamless Migration for Existing Users**: Run `KinoLens-2.2.6.3-win64-Setup.exe` directly — the installer automatically detects `D:\Game\VeyraMod` (or `{localappdata}\Programs\VeyraMod`) and instantaneously migrates existing `runtime/`, `GameSub/`, and user profiles on the same drive without re-downloading.
+> **Seamless Migration for Existing Users**: Run `KinoLens-2.2.7-win64-Setup.exe` directly — the installer preserves existing `KinoLens` installs or instantaneously migrates `D:\Game\VeyraMod` (or `{localappdata}\Programs\VeyraMod`) `runtime/`, `GameSub/`, and user profiles on the same drive without re-downloading.
 
 ---
 
@@ -60,13 +60,13 @@ Open-source CI builds exclude proprietary vendor GPU runtimes (`runtime/`) and t
   - **Nothing extra needed** — `Setup.exe` works out of the box.
 - **Option 2 · Full AI Frame Generation & GPU Enhancement** (NVIDIA DLSS / VFG Smooth / NR / XeSS, without GameSub databases):
   - Download **1 Standard pack** for your GPU, extract it, and use the in-app one-click importer:
-    - **NVIDIA**: [`Veyra-2.2.6-NVIDIA-win64-portable.zip`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.6/Veyra-2.2.6-NVIDIA-win64-portable.zip)
-    - **AMD**: [`Veyra-2.2.6-AMD-win64-portable.zip`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.6/Veyra-2.2.6-AMD-win64-portable.zip)
+    - **NVIDIA**: [`Veyra-2.2.7-NVIDIA-win64-portable.zip`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.7/Veyra-2.2.7-NVIDIA-win64-portable.zip)
+    - **AMD**: [`Veyra-2.2.7-AMD-win64-portable.zip`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.7/Veyra-2.2.7-AMD-win64-portable.zip)
 - **Option 3 · Everything** (Full GPU runtimes + 4-channel GTA 6 Radio / Lyrics / NPC / Police offline subtitles):
   - **Skip the Standard pack above** — download both parts of the RadioSub archive into the same folder, extract `.zip.001` with 7-Zip / Bandizip, and run the in-app one-click importer once:
-    - **NVIDIA Full Pack**: [`Part 1 (.zip.001)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.6/Veyra-2.2.6-NVIDIA-win64-portable-RadioSub.zip.001) · [`Part 2 (.zip.002)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.6/Veyra-2.2.6-NVIDIA-win64-portable-RadioSub.zip.002)
-    - **AMD Full Pack**: [`Part 1 (.zip.001)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.6/Veyra-2.2.6-AMD-win64-portable-RadioSub.zip.001) · [`Part 2 (.zip.002)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.6/Veyra-2.2.6-AMD-win64-portable-RadioSub.zip.002)
-  - *(Existing `2.2.5` runtime and RadioSub packs remain fully compatible without re-downloading. To add the 209 military radio lines from LocalizationPlus 2.2.5.2 onto an existing GameSub folder, see [`Veyra-LocalizationPlus v2.2.5.2`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/v2.2.5.2).)*
+    - **NVIDIA Full Pack**: [`Part 1 (.zip.001)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.7/Veyra-2.2.7-NVIDIA-win64-portable-RadioSub.zip.001) · [`Part 2 (.zip.002)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.7/Veyra-2.2.7-NVIDIA-win64-portable-RadioSub.zip.002)
+    - **AMD Full Pack**: [`Part 1 (.zip.001)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.7/Veyra-2.2.7-AMD-win64-portable-RadioSub.zip.001) · [`Part 2 (.zip.002)`](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.7/Veyra-2.2.7-AMD-win64-portable-RadioSub.zip.002)
+  - *(Existing `2.2.5` / `2.2.6` runtime and RadioSub packs remain fully compatible with automatic `GameSub` updater migration on launch. To add the 209 military radio lines from LocalizationPlus 2.2.5.2 onto an existing GameSub folder, see [`Veyra-LocalizationPlus v2.2.5.2`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/v2.2.5.2).)*
 
 #### Import Steps & Tips
 1. **One-click importer**: Open KinoLens → **Settings → Components & Licenses → Import Folder…**, then select the extracted folder. KinoLens automatically locates `runtime/` (including nested `app\runtime\`), `runtime_local/`, and `GameSub/`, runs `gamesub.prepare_resources`, and generates `GameSub/update-version.json`. After restarting, you can safely delete the temporary downloaded files.
@@ -142,7 +142,7 @@ D:\Game\KinoLens\
 
 ---
 
-## Highlights & Latest Update (`2.2.6.3`)
+## Highlights & Latest Update (`2.2.7`)
 
 ### KinoLens Highlights
 - **Independent Brand & Isolated Data**: Stores data, caches, screenshots, recordings, and startup entries independently (`%LOCALAPPDATA%\KinoLens`, `runtime_local/user-data-kinolens`, `Pictures/KinoLens`, `Videos/KinoLens`) with automatic migration from legacy `VeyraMod`.
@@ -150,7 +150,18 @@ D:\Game\KinoLens\
 - **Built-In Refined GameSub HUD**: Prioritizes KinoLens's custom lyrics and obsidian-glass police HUD so imported packs or plugin updates never overwrite your HUD look while preserving custom `GameSub/ui/hud-layout.json` files.
 - **Streamlined Sources**: Focuses on local video, capture cards, screen capture, IPTV / M3U8 playlists, Minimal/List/Color workflows without sponsor clutter.
 
-### Latest Update · `2.2.6.3`
+### Latest Update · `2.2.7`
+- **Merged Upstream Veyra `v2.2.7`**:
+  - **Direct-URL Bilibili / YouTube / Twitch Playback & Post-FG Danmaku**: Paste video or live URLs into the Network dialog to run them through the native D3D12 SR/NR/FG pipeline; real-time danmaku and live chat composite after frame generation without affecting optical flow; adds quality/HDR switching, YouTube 4K HDR 403 multi-source fallback with parallel audio open, one-click retry UI, DPAPI-encrypted last network source persistence (`#720`), and a new **Online Video Platforms** settings section.
+  - **Fullscreen Recording, G-SYNC & HDR Overlay**: Keeps HDR and target resolution steady during fullscreen→windowed transitions while recording, hardens `LiveRecorder` segment handoff & NVENC session switches, fixes `#707` G-SYNC black-screen loops (3-mode NVIDIA power policy + 300ms overlay hover debounce), adds global `100–500 nits` HDR overlay luminance (`#602`, unified with per-layer GameSub brightness), and remembers dragged recording timer offsets (`#716`).
+  - **Capture, Decoding, Scheduling & Recovery**: High-resolution waitable timers (`#628`), `+8000 ppm` slow USB capture audio drift tracking (`#694`), AMD VFG input-region cache invalidation & DirectML stub compatibility (`#696`/`#701`), stdout-isolated virtual camera probing (`#695`/`#721`/`#723`/`#725`), 1080i H.264 field-order fixes (`#719`), and safe GPU-timeout capture recovery (`#704`).
+  - **UI, GameSub & 11-Language Localization**: Fullscreen SR/FG quick controls and telemetry panel (`#652`), GameSub `#708` stdout drain with bounded auto-restart (plus automatic 2.2.5/2.2.6 updater script migration), detached top-level playlist window (`#569`), non-RTX SR fallback fixes (`#637`), full Polish translation across 11 languages (`#666`/`#712`, 5,221 combined catalog entries), and Pro meters height hysteresis (`#548`).
+- **Preserved All KinoLens Customizations**:
+  - Kept `KinoLens` branding & Likely7 / liusihang attributions, Plan B single-card installer with legacy `VeyraMod` migration, silent background auto-updater with HTTP `Range` resume, `StartupMusic`, independent Dusk `wordmark-dusk` / `DuskIntro`, minimalist `VToast` / `VMenu` / `VSelect`, and built-in custom GameSub glass HUD.
+
+<details>
+<summary>Previous update · 2.2.6.3</summary>
+
 - **Official Rebrand from `VeyraMod` to `KinoLens`**:
   - Updated all visible branding, window titles, intros, About page, dialogs, CI artifacts, installer, default install path (`D:\Game\KinoLens`), and profile folder (`user-data-kinolens`), retiring the `-mod` version suffix;
   - **Seamless Migration from `VeyraMod`**: The installer detects `D:\Game\VeyraMod` (or `{localappdata}\Programs\VeyraMod`) and instantaneously moves `runtime/`, `GameSub/`, and user profiles on the same drive; on startup the app migrates legacy settings and removes the old `VeyraMod` login-startup entry;
@@ -159,6 +170,8 @@ D:\Game\KinoLens\
   - Replaced legacy Inno Setup wizard pages with a seamless `540×380` white card featuring the Titanium Cinema Lens icon, primary orange CTA, collapsible custom options drawer, and automatic upgrade/migration detection.
 - **Silent Background Auto-Update with HTTP `Range` Resume**:
   - Automatically downloads verified updates in the background (toggleable under **Settings → About → Background auto-download updates**) with HTTP `Range` resume, live download speed, and a calm **Restart Now** banner.
+
+</details>
 
 <details>
 <summary>Previous update · 2.2.6.2-mod</summary>

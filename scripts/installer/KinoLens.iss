@@ -11,10 +11,10 @@
   #error OutputDir must be defined via /DOutputDir=...
 #endif
 #ifndef AppVersion
-  #define AppVersion "2.2.6.3"
+  #define AppVersion "2.2.7"
 #endif
 #ifndef NumericVersion
-  #define NumericVersion "2.2.6.3"
+  #define NumericVersion "2.2.7"
 #endif
 #ifndef OutputBaseName
   #define OutputBaseName "KinoLens-" + AppVersion + "-win64-Setup"
