@@ -483,9 +483,6 @@ Window {
                 tt.exit = globalToolTipExit.createObject(tt)
             }
         }
-        // Disable underlying page input whenever any modal dialog or onboarding is open
-        // so Qt Quick TapHandlers behind the modal can never be penetrated.
-        enabled: !dialogs.anyModalOpen && !onboarding.visible
         // In fullscreen the picture covers the page, and the native video window
         // passes the pointer through: a hidden page control must not take a click
         // meant for the picture.
